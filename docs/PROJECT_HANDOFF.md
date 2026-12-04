@@ -82,3 +82,14 @@ The recorded Real-ESRGAN backend is CPU. Do not claim GPU, NNAPI, NPU or Vulkan 
 - Do not claim results from synthetic fixtures as real-photo performance.
 - Keep image processing local and source photographs unchanged.
 - Keep secrets, local config, personal media, Samsung reference materials, and build outputs out of the public repository.
+
+
+## 2026-12-04 — Current handoff: LUMORA native liquid-glass rebuild
+
+The earlier Samsung Gallery UI integration has now been reversed. LUMORA's app/src/main no longer uses Samsung Gallery layout trees, sgr_* resource IDs, Samsung widget adapters, Samsung motion resources or Samsung asset-pack files. 4,488 sgr_* resources and the sgr_samsung_gallery asset folder were removed; the three local AI model assets remain. Historical descriptions above of Samsung-backed UI are no longer current.
+
+The replacement is a native Compose design system inspired by Aceternity's liquid-glass app chrome. Do not install the Aceternity React/TypeScript/Tailwind source into the native project. LUMORA now owns its palette, gradients, ambient backdrop, frosted panels, buttons, icon controls, chips, bottom nav, photo/albums grids, viewer and crop guides. Frosting is a translucent layered treatment; true live backdrop blur/refraction is not enabled.
+
+Validation from 2026-12-04: testDebugUnitTest and assembleDebug — **BUILD SUCCESSFUL**; 51 JVM tests passed, 0 failures, 0 errors, 0 skipped. APK: app/build/outputs/apk/debug/app-debug.apk (204,485,342 bytes). The APK has not yet been freshly installed and visually QA'd on the Galaxy A26 after these UI changes.
+
+Next: install on A26 and verify page layouts, nav, grid selection, viewer gestures, crop/adjust/export, background isolation, theme persistence, and predictive Back. Check performance and legibility with dark/light themes and font scaling. Update this handoff with actual device results only after testing.

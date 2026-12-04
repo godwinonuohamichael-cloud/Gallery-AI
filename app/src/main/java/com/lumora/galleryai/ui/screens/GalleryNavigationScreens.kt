@@ -1,7 +1,5 @@
 ﻿package com.lumora.galleryai.ui.screens
 
-import com.lumora.galleryai.R
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -55,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.lumora.galleryai.data.PhotoItem
+import com.lumora.galleryai.ui.components.LumoraGlassPanel
 
 @Composable
 fun CollectionsScreen(
@@ -79,7 +78,7 @@ fun CollectionsScreen(
     }
 
     androidx.compose.foundation.lazy.LazyColumn(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -106,7 +105,13 @@ fun CollectionsScreen(
                 singleLine = true,
                 placeholder = { Text("Search albums") },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(18.dp),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.26f)
+                )
             )
         }
         item {
@@ -190,15 +195,11 @@ fun CollectionsScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         albumRow.forEach { album ->
-                            Card(
+                            LumoraGlassPanel(
                                 modifier = Modifier.weight(1f).clickable {
                                     album.value.firstOrNull()?.let(onOpenPhoto)
                                 },
-                                shape = RoundedCornerShape(20.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
-                                ),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                                cornerRadius = 20
                             ) {
                                 Column {
                                     AsyncImage(
@@ -239,7 +240,7 @@ fun CollectionsScreen(
 
 private data class MenuAction(
     val title: String,
-    val iconRes: Int,
+    val icon: ImageVector,
     val action: () -> Unit,
     val enabled: Boolean = true
 )
@@ -256,14 +257,14 @@ fun GalleryMenuSheet(
     onStudio: () -> Unit
 ) {
     val actions = listOf(
-        MenuAction("Videos", R.drawable.sgr_gallery_ic_drawer_video, onVideos),
-        MenuAction("Favorites", R.drawable.sgr_gallery_ic_drawer_favorites, onFavorites),
-        MenuAction("Recent", R.drawable.sgr_gallery_ic_drawer_recent, onRecent),
-        MenuAction("Shot types", R.drawable.sgr_gallery_ic_drawer_shot_type, onShotTypes),
-        MenuAction("Private album", R.drawable.sgr_gallery_ic_drawer_private_album, onPrivateAlbum),
-        MenuAction("Trash", R.drawable.sgr_gallery_ic_drawer_trash, onTrash),
-        MenuAction("Settings", R.drawable.sgr_gallery_ic_drawer_settings, onSettings),
-        MenuAction("Studio", R.drawable.sgr_gallery_ic_studio, onStudio)
+        MenuAction("Videos", Icons.Outlined.Movie, onVideos),
+        MenuAction("Favorites", Icons.Outlined.FavoriteBorder, onFavorites),
+        MenuAction("Recent", Icons.Outlined.History, onRecent),
+        MenuAction("Shot types", Icons.Outlined.PhotoCamera, onShotTypes),
+        MenuAction("Private album", Icons.Outlined.Lock, onPrivateAlbum),
+        MenuAction("Trash", Icons.Outlined.Delete, onTrash),
+        MenuAction("Settings", Icons.Outlined.Settings, onSettings),
+        MenuAction("Studio", Icons.Outlined.AutoAwesome, onStudio)
     )
     Column(
         Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 12.dp),
@@ -290,13 +291,17 @@ fun GalleryMenuSheet(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = CircleShape,
-                        modifier = Modifier.size(48.dp)
+                    LumoraGlassPanel(
+                        modifier = Modifier.size(50.dp),
+                        cornerRadius = 18
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(painter = painterResource(item.iconRes), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(23.dp))
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = item.icon,
+                                contentDescription = item.title,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(23.dp)
+                            )
                         }
                     }
                     Text(

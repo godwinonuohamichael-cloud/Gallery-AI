@@ -122,3 +122,31 @@ Do not call a release complete until:
 5. Real-photo segmentation, memory and thermal behaviour are evaluated.
 6. Accessibility, privacy, export metadata and release signing are reviewed.
 7. Third-party notices and the project-wide licensing decision are complete.
+
+
+## 2026-12-04 — Native liquid-glass UI rebuild and Samsung UI removal
+
+### Completed in the local Android source
+- Ported the Aceternity liquid-glass app-chrome concept to Kotlin/Jetpack Compose. The registry's React/TypeScript source and browser dependencies were not added to the Android project.
+- Added shared LUMORA glass primitives: translucent gradient panels, glass action buttons, round icon buttons, frosted selection capsules, animated floating bottom navigation and ambient colour lighting.
+- Replaced Samsung-backed photo/albums RecyclerView hosts with native Compose adaptive grids, retaining MediaStore photo data, date headers, open-photo callbacks, long-press selection, selection markers and album covers/counts.
+- Rebuilt PhotoViewerScreen in Compose with pinch zoom, pan, tap/double-tap controls, filmstrip navigation, favourite actions, share, details and edit actions.
+- Replaced the imported Samsung crop overlay with a Compose-drawn crop border and rule-of-thirds grid. Editor and background-isolation controls now use the LUMORA glass system.
+- Replaced imported Samsung drawer/menu icons with Material ImageVectors and updated theme colours to LUMORA's own ink/violet/aqua palette.
+- Connected Theme Studio glass intensity and frost density settings to the shared glass component appearance.
+- Removed 4,488 sgr_* Android resource files, the Samsung Gallery asset pack, Samsung UI adapter source files, Samsung Gallery motion bridge and local Samsung compatibility view classes. Preserved all three model assets under app/src/main/assets/models/.
+- Removed unused AppCompat, CoordinatorLayout, RecyclerView, CardView and classic Material Components dependencies after source/resource reference audit.
+
+### Visual effect boundary
+The current treatment uses translucent surfaces, gradients, specular borders, shadows, animated selection and radial ambient lighting. It is an Aceternity-inspired native Compose port, not a direct import. Live backdrop blur, SVG displacement/refraction and optical distortion are not enabled or claimed. Photo pixels and thumbnail artwork remain unobscured.
+
+### Validation — 2026-12-04
+- Command: gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=1 "-Pkotlin.incremental=false"
+- Result: **BUILD SUCCESSFUL**.
+- JVM tests: 51 passed, 0 failures, 0 errors, 0 skipped across 8 XML report files.
+- Debug APK: app/build/outputs/apk/debug/app-debug.apk — 204,485,342 bytes (about 195.01 MiB).
+- Post-cleanup source/resource audit: 0 remaining sgr_* resource files; Samsung asset pack absent; 3 AI model files preserved; no Samsung view/widget references remain in app/src/main.
+- Not yet performed in this pass: fresh A26 install, screenshot comparison, touch/gesture testing or UI instrumentation. Do not mark the redesign as device-validated until these checks are completed.
+
+### Next verification
+Install this APK on the Galaxy A26 5G and smoke-test the four main destinations and sub-pages. Specifically test gallery loading/selection, album opening, viewer zoom/pan/filmstrip/favourites, edit crop/adjustment/export, segmentation/background options, Theme Studio persistence and predictive Back. Re-check layout at the device's logical width and with large system font/display settings.

@@ -2,18 +2,19 @@ package com.lumora.galleryai.ui.screens
 
 import android.content.Intent
 import android.net.Uri
-import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuItem
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -21,20 +22,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.Divider
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -51,22 +60,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
-import coil.Coil
-import coil.request.ImageRequest
-import coil.compose.AsyncImage
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.lumora.galleryai.R
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.lumora.galleryai.data.PhotoDetails
 import com.lumora.galleryai.data.PhotoDetailsRepository
 import com.lumora.galleryai.data.PhotoItem
-import com.samsung.android.gallery.widget.photoview.PhotoViewCompat
-import com.samsung.android.gallery.widget.toolbar.GalleryToolbar
+import com.lumora.galleryai.ui.components.LumoraGlassButton
+import com.lumora.galleryai.ui.components.LumoraGlassIconButton
+import com.lumora.galleryai.ui.components.LumoraGlassPanel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -87,6 +92,8 @@ fun PhotoViewerScreen(
     val currentIndex = remember(uri, photos) { photos.indexOfFirst { it.uri == uri } }
     val currentPhoto = photos.getOrNull(currentIndex)
     var zoomScale by remember(uri) { mutableFloatStateOf(1f) }
+    var offsetX by remember(uri) { mutableFloatStateOf(0f) }
+    var offsetY by remember(uri) { mutableFloatStateOf(0f) }
     var controlsVisible by remember(uri) { mutableStateOf(true) }
     var showDetails by remember(uri) { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
@@ -94,13 +101,28 @@ fun PhotoViewerScreen(
     var loadingDetails by remember(uri) { mutableStateOf(false) }
     var detailsError by remember(uri) { mutableStateOf<String?>(null) }
     val detailsSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val isFavorite = currentPhoto?.id?.let { it in favoritePhotoIds } == true
+
+    val transformState = rememberTransformableState { zoomChange, panChange, _ ->
+        val nextScale = (zoomScale * zoomChange).coerceIn(1f, 5f)
+        zoomScale = nextScale
+        if (nextScale <= 1.01f) {
+            offsetX = 0f
+            offsetY = 0f
+        } else {
+            offsetX += panChange.x
+            offsetY += panChange.y
+        }
+    }
 
     LaunchedEffect(showDetails, uri) {
         if (showDetails && photoDetails == null && !loadingDetails) {
             loadingDetails = true
             detailsError = null
             try {
-                photoDetails = withContext(Dispatchers.IO) { PhotoDetailsRepository.load(context, uri) }
+                photoDetails = withContext(Dispatchers.IO) {
+                    PhotoDetailsRepository.load(context, uri)
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Throwable) {
@@ -120,120 +142,144 @@ fun PhotoViewerScreen(
         context.startActivity(Intent.createChooser(share, "Share photo"))
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
-        // Original Samsung viewer content layout, connected to LUMORA's media URI.
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { viewContext ->
-                LayoutInflater.from(viewContext).inflate(R.layout.sgr_content_viewer_layout, null, false).apply {
-                    val photo = findViewById<PhotoViewCompat>(R.id.sgr_photo_view)
-                        ?: error("Samsung viewer layout did not expose sgr_photo_view")
-                    photo.contentDescription = title
-                    photo.onSingleTap = { controlsVisible = !controlsVisible }
-                    photo.onZoomChanged = { zoomScale = it }
-                    photo.tag = uri.toString()
-                    Coil.imageLoader(viewContext).enqueue(
-                        ImageRequest.Builder(viewContext).data(uri).crossfade(false).target(photo).build()
+    Box(Modifier.fillMaxSize().background(Color(0xFF05070D))) {
+        AsyncImage(
+            model = uri,
+            contentDescription = title,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = zoomScale
+                    scaleY = zoomScale
+                    translationX = offsetX
+                    translationY = offsetY
+                }
+                .pointerInput(controlsVisible, zoomScale) {
+                    detectTapGestures(
+                        onTap = {
+                            if (zoomScale > 1.05f) {
+                                zoomScale = 1f
+                                offsetX = 0f
+                                offsetY = 0f
+                            } else {
+                                controlsVisible = !controlsVisible
+                            }
+                        },
+                        onDoubleTap = {
+                            zoomScale = if (zoomScale > 1.05f) 1f else 2.4f
+                            if (zoomScale == 1f) {
+                                offsetX = 0f
+                                offsetY = 0f
+                            }
+                        }
                     )
                 }
-            },
-            update = { host ->
-                val photo = host.findViewById<PhotoViewCompat>(R.id.sgr_photo_view)
-                    ?: error("Samsung viewer layout did not expose sgr_photo_view")
-                photo.contentDescription = title
-                photo.onSingleTap = { controlsVisible = !controlsVisible }
-                photo.onZoomChanged = { zoomScale = it }
-                if (photo.tag != uri.toString()) {
-                    photo.tag = uri.toString()
-                    photo.resetZoom()
-                    Coil.imageLoader(context).enqueue(
-                        ImageRequest.Builder(context).data(uri).crossfade(false).target(photo).build()
-                    )
-                }
-            }
+                .transformable(transformState)
         )
 
-        // Original Samsung dark viewer toolbar.
         AnimatedVisibility(
             visible = controlsVisible,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier.align(Alignment.TopCenter)
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
         ) {
-            AndroidView(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
-                    .height(dimensionResource(R.dimen.sgr_toolbar_height)),
-                factory = { viewContext ->
-                    LayoutInflater.from(viewContext).inflate(R.layout.sgr_toolbar_viewer_dark, null, false).apply {
-                        val toolbar = findViewById<GalleryToolbar>(R.id.sgr_toolbar)
-                            ?: error("Samsung viewer toolbar was not found")
-                        toolbar.navigationIcon = ContextCompat.getDrawable(viewContext, R.drawable.sgr_gallery_ic_ab_back)
-                            ?.mutate()?.apply { setTint(android.graphics.Color.WHITE) }
-                        toolbar.setNavigationOnClickListener { onBack() }
-                        toolbar.title = title
-                        toolbar.subtitle = if (zoomScale > 1f) "Zoomed · ${(zoomScale * 100).toInt()}%" else null
-                        toolbar.setTitleTextColor(android.graphics.Color.WHITE)
-                        toolbar.setSubtitleTextColor(0xBFFFFFFF.toInt())
-                        toolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                        toolbar.menu.add(Menu.NONE, MENU_SHARE, 0, "Share")
-                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-                        toolbar.menu.add(Menu.NONE, MENU_MORE, 1, "More")
-                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-                        toolbar.setOnMenuItemClickListener { item ->
-                            when (item.itemId) {
-                                MENU_SHARE -> { sharePhoto(); true }
-                                MENU_MORE -> { showMoreMenu = true; true }
-                                else -> false
-                            }
-                        }
-                    }
-                },
-                update = { host ->
-                    val toolbar = host.findViewById<GalleryToolbar>(R.id.sgr_toolbar)
-                    toolbar?.title = title
-                    toolbar?.subtitle = if (zoomScale > 1f) "Zoomed · ${(zoomScale * 100).toInt()}%" else null
-                    toolbar?.setNavigationOnClickListener { onBack() }
-                    toolbar?.setOnMenuItemClickListener { item ->
-                        when (item.itemId) {
-                            MENU_SHARE -> { sharePhoto(); true }
-                            MENU_MORE -> { showMoreMenu = true; true }
-                            else -> false
+            Row(
+                modifier = Modifier.fillMaxWidth().statusBarsPadding()
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                LumoraGlassIconButton(
+                    icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = "Back",
+                    onClick = onBack
+                )
+                LumoraGlassPanel(
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    cornerRadius = 17
+                ) {
+                    Column(
+                        Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            title,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1
+                        )
+                        if (zoomScale > 1.05f) {
+                            Text(
+                                "${(zoomScale * 100).toInt()}% zoom",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
+                            )
                         }
                     }
                 }
-            )
+                LumoraGlassIconButton(
+                    icon = Icons.Outlined.Share,
+                    contentDescription = "Share photo",
+                    onClick = { sharePhoto() }
+                )
+                Box {
+                    LumoraGlassIconButton(
+                        icon = Icons.Outlined.MoreVert,
+                        contentDescription = "More options",
+                        onClick = { showMoreMenu = true }
+                    )
+                    DropdownMenu(
+                        expanded = showMoreMenu,
+                        onDismissRequest = { showMoreMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(if (isFavorite) "Remove from favourites" else "Add to favourites") },
+                            leadingIcon = {
+                                Icon(
+                                    if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                                    contentDescription = null
+                                )
+                            },
+                            enabled = currentPhoto != null,
+                            onClick = {
+                                showMoreMenu = false
+                                currentPhoto?.let { onToggleFavorite(it.id) }
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Photo details") },
+                            leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+                            onClick = { showMoreMenu = false; showDetails = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Edit photo") },
+                            leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+                            onClick = { showMoreMenu = false; onEdit() }
+                        )
+                    }
+                }
+            }
         }
 
-        // Filmstrip navigation: thumbnails are drawn from LUMORA's current
-        // MediaStore result set; tapping one changes the displayed photo.
         AnimatedVisibility(
             visible = controlsVisible && currentIndex >= 0 && photos.size > 1,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp)
-                .padding(
-                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
-                        dimensionResource(R.dimen.sgr_sesl_bottom_navigation_floating_height) + 28.dp
-                )
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 82.dp)
         ) {
-            Surface(
-                color = Color.Black.copy(alpha = 0.58f),
-                shape = RoundedCornerShape(20.dp)
-            ) {
+            LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 20) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Text(
-                        "Photo ${currentIndex + 1} of ${photos.size}",
+                        "PHOTO ${currentIndex + 1} / ${photos.size}",
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.86f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(photos, key = { it.id }) { item ->
@@ -248,7 +294,7 @@ fun PhotoViewerScreen(
                                     .border(
                                         width = if (item.uri == uri) 2.dp else 1.dp,
                                         color = if (item.uri == uri) MaterialTheme.colorScheme.primary
-                                        else Color.White.copy(alpha = 0.24f),
+                                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.38f),
                                         shape = shape
                                     )
                                     .clickable { if (item.uri != uri) onNavigate(item) }
@@ -259,88 +305,41 @@ fun PhotoViewerScreen(
             }
         }
 
-        // Original Samsung floating viewer toolbar. LUMORA owns every action.
         AnimatedVisibility(
             visible = controlsVisible,
             enter = fadeIn(),
             exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp)
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp)
         ) {
-            AndroidView(
-                modifier = Modifier.fillMaxWidth()
-                    .height(dimensionResource(R.dimen.sgr_sesl_bottom_navigation_floating_height)),
-                factory = { viewContext ->
-                    LayoutInflater.from(viewContext).inflate(R.layout.sgr_floating_toolbar_viewer, null, false).apply {
-                        val toolbar = findViewById<GalleryToolbar>(R.id.sgr_toolbar)
-                            ?: error("Samsung floating viewer toolbar was not found")
-                        toolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                        toolbar.menu.add(Menu.NONE, MENU_SHARE, 0, "Share")
-                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-                        toolbar.menu.add(Menu.NONE, MENU_EDIT, 1, "Edit")
-                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-                        toolbar.menu.add(Menu.NONE, MENU_DETAILS, 2, "Details")
-                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-                        toolbar.menu.add(Menu.NONE, MENU_MORE, 3, "More")
-                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-                        toolbar.setOnMenuItemClickListener { item ->
-                            when (item.itemId) {
-                                MENU_SHARE -> { sharePhoto(); true }
-                                MENU_EDIT -> { onEdit(); true }
-                                MENU_DETAILS -> { showDetails = true; true }
-                                MENU_MORE -> { showMoreMenu = true; true }
-                                else -> false
-                            }
-                        }
-                    }
-                },
-                update = { host ->
-                    host.findViewById<GalleryToolbar>(R.id.sgr_toolbar)?.setOnMenuItemClickListener { item ->
-                        when (item.itemId) {
-                            MENU_SHARE -> { sharePhoto(); true }
-                            MENU_EDIT -> { onEdit(); true }
-                            MENU_DETAILS -> { showDetails = true; true }
-                            MENU_MORE -> { showMoreMenu = true; true }
-                            else -> false
-                        }
-                    }
+            LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 24) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 9.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LumoraGlassButton(
+                        text = if (isFavorite) "Saved" else "Favourite",
+                        icon = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                        onClick = { currentPhoto?.let { onToggleFavorite(it.id) } },
+                        modifier = Modifier.weight(1f),
+                        filled = isFavorite
+                    )
+                    LumoraGlassButton(
+                        text = "Details",
+                        icon = Icons.Outlined.Info,
+                        onClick = { showDetails = true },
+                        modifier = Modifier.weight(1f),
+                        filled = false
+                    )
+                    LumoraGlassButton(
+                        text = "Edit",
+                        icon = Icons.Outlined.Edit,
+                        onClick = onEdit,
+                        modifier = Modifier.weight(1f),
+                        filled = true
+                    )
                 }
-            )
-        }
-
-        Box(
-            Modifier.align(Alignment.TopEnd).padding(
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 58.dp,
-                end = 8.dp
-            )
-        ) {
-            DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            if (currentPhoto?.id?.let { it in favoritePhotoIds } == true) "Remove from favourites"
-                            else "Add to favourites"
-                        )
-                    },
-                    leadingIcon = { Icon(Icons.Outlined.FavoriteBorder, null) },
-                    enabled = currentPhoto != null,
-                    onClick = {
-                        showMoreMenu = false
-                        currentPhoto?.let { onToggleFavorite(it.id) }
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text("Photo details") },
-                    leadingIcon = { Icon(Icons.Outlined.Info, null) },
-                    onClick = { showMoreMenu = false; showDetails = true }
-                )
-                DropdownMenuItem(
-                    text = { Text("Edit photo") },
-                    leadingIcon = { Icon(Icons.Outlined.Edit, null) },
-                    onClick = { showMoreMenu = false; onEdit() }
-                )
             }
         }
     }
@@ -349,13 +348,13 @@ fun PhotoViewerScreen(
         ModalBottomSheet(
             onDismissRequest = { showDetails = false },
             sheetState = detailsSheetState,
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
             contentColor = MaterialTheme.colorScheme.onSurface,
             dragHandle = {
                 Surface(
-                    Modifier.padding(vertical = 10.dp).size(width = 32.dp, height = 4.dp),
-                    shape = androidx.compose.foundation.shape.CircleShape,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
+                    Modifier.padding(vertical = 10.dp).size(width = 34.dp, height = 4.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.30f)
                 ) {}
             }
         ) {
@@ -365,8 +364,14 @@ fun PhotoViewerScreen(
             ) {
                 Text("Photo details", style = MaterialTheme.typography.headlineSmall)
                 when {
-                    loadingDetails -> Text("Loading photo information…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    detailsError != null -> Text(detailsError!!, color = MaterialTheme.colorScheme.error)
+                    loadingDetails -> Text(
+                        "Loading photo information…",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    detailsError != null -> Text(
+                        detailsError!!,
+                        color = MaterialTheme.colorScheme.error
+                    )
                     photoDetails != null -> {
                         val details = photoDetails!!
                         DetailLine("Name", details.name)
@@ -374,7 +379,9 @@ fun PhotoViewerScreen(
                         details.format?.let { DetailLine("Format", it) }
                         details.fileSize?.let { DetailLine("File size", it) }
                         details.dateAdded?.let { DetailLine("Added", it) }
-                        Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                        androidx.compose.material3.HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                        )
                         Text(
                             "Location information is not shown. Your original photo remains unchanged.",
                             style = MaterialTheme.typography.bodySmall,
@@ -396,8 +403,3 @@ private fun DetailLine(label: String, value: String) {
         Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
-
-private const val MENU_SHARE = 1101
-private const val MENU_EDIT = 1102
-private const val MENU_DETAILS = 1103
-private const val MENU_MORE = 1104

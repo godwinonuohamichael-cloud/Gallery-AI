@@ -62,9 +62,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.lumora.galleryai.data.PhotoItem
-import com.lumora.galleryai.ui.samsung.SamsungPhotoGrid
-import com.lumora.galleryai.ui.samsung.SamsungAlbumGrid
-import com.lumora.galleryai.ui.samsung.SamsungAlbumItem
+import com.lumora.galleryai.ui.components.LumoraPhotoGrid
+import com.lumora.galleryai.ui.components.LumoraGlassIconButton
+import com.lumora.galleryai.ui.components.LumoraGlassPanel
+import com.lumora.galleryai.ui.components.LumoraGlassButton
+import com.lumora.galleryai.ui.components.LumoraAlbumGrid
+import com.lumora.galleryai.ui.components.LumoraAlbumGridItem
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -119,6 +122,14 @@ fun PhotosScreen(
         visiblePhotos.groupBy { dateFormatter.format(Date(it.dateAddedSeconds * 1000L)) }
     }
     Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 17.dp, bottom = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text("LUMORA  /  LIBRARY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Text("Pictures", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
+            Text("Your moments, gathered in one place", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.End,
@@ -131,20 +142,28 @@ fun PhotosScreen(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                IconButton(onClick = onClearSelection) {
-                    androidx.compose.material3.Icon(Icons.Outlined.Close, contentDescription = "Clear selection")
-                }
+                LumoraGlassIconButton(
+                    icon = Icons.Outlined.Close,
+                    contentDescription = "Clear selection",
+                    onClick = onClearSelection
+                )
             } else {
-                IconButton(onClick = onPickPhoto) {
-                    androidx.compose.material3.Icon(Icons.Outlined.Add, contentDescription = "Import photos")
-                }
-                IconButton(onClick = { searchExpanded = !searchExpanded }) {
-                    androidx.compose.material3.Icon(Icons.Outlined.Search, contentDescription = "Search photos")
-                }
+                LumoraGlassIconButton(
+                    icon = Icons.Outlined.Add,
+                    contentDescription = "Import photos",
+                    onClick = onPickPhoto
+                )
+                LumoraGlassIconButton(
+                    icon = Icons.Outlined.Search,
+                    contentDescription = "Search photos",
+                    onClick = { searchExpanded = !searchExpanded }
+                )
                 Box {
-                    IconButton(onClick = { showMoreActions = true }) {
-                        androidx.compose.material3.Icon(Icons.Outlined.MoreVert, contentDescription = "More options")
-                    }
+                    LumoraGlassIconButton(
+                        icon = Icons.Outlined.MoreVert,
+                        contentDescription = "More options",
+                        onClick = { showMoreActions = true }
+                    )
                     DropdownMenu(
                         expanded = showMoreActions,
                         onDismissRequest = { showMoreActions = false }
@@ -169,7 +188,13 @@ fun PhotosScreen(
                 singleLine = true,
                 placeholder = { Text("Search pictures or albums") },
                 leadingIcon = { androidx.compose.material3.Icon(Icons.Outlined.Search, contentDescription = null) },
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(16.dp),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.26f)
+                )
             )
         }
 
@@ -180,31 +205,26 @@ fun PhotosScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(
-                    onClick = { onSelectAllVisible(visiblePhotos.mapTo(mutableSetOf()) { it.id }) }
-                ) {
-                    Text("Select all")
-                }
-                OutlinedButton(
+                LumoraGlassButton(
+                    text = "Select all",
+                    onClick = { onSelectAllVisible(visiblePhotos.mapTo(mutableSetOf()) { it.id }) },
+                    filled = false
+                )
+                LumoraGlassButton(
+                    text = "Share",
+                    icon = Icons.Outlined.Share,
                     onClick = { onShareSelected(selectedPhotos) },
                     enabled = selectedPhotos.isNotEmpty(),
-                    shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-                ) {
-                    androidx.compose.material3.Icon(Icons.Outlined.Share, contentDescription = null)
-                    Spacer(Modifier.size(6.dp))
-                    Text("Share")
-                }
-                Button(
+                    filled = false
+                )
+                LumoraGlassButton(
+                    text = "Delete",
+                    icon = Icons.Outlined.Delete,
                     onClick = { onDeleteSelected(selectedPhotos) },
                     enabled = selectedPhotos.isNotEmpty(),
-                    shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-                ) {
-                    androidx.compose.material3.Icon(Icons.Outlined.Delete, contentDescription = null)
-                    Spacer(Modifier.size(6.dp))
-                    Text("Delete")
-                }
+                    danger = true,
+                    filled = true
+                )
             }
         }
         actionStatus?.let { message ->
@@ -255,7 +275,7 @@ fun PhotosScreen(
                     description = "Try another filename or album name, or clear your search."
                 )
             }
-            else -> SamsungPhotoGrid(
+            else -> LumoraPhotoGrid(
                 photos = visiblePhotos,
                 selectedPhotoIds = selectedPhotoIds,
                 onOpenPhoto = onOpenPhoto,
@@ -308,21 +328,35 @@ fun AlbumsScreen(
             }
     }
     Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 17.dp, bottom = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text("LUMORA  /  COLLECTIONS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Text("Albums", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
+            Text("Explore your library by folder", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onPickPhoto) {
-                androidx.compose.material3.Icon(Icons.Outlined.Add, contentDescription = "Import photos")
-            }
-            IconButton(onClick = { showSearch = !showSearch }) {
-                androidx.compose.material3.Icon(Icons.Outlined.Search, contentDescription = "Search albums")
-            }
+            LumoraGlassIconButton(
+                icon = Icons.Outlined.Add,
+                contentDescription = "Import photos",
+                onClick = onPickPhoto
+            )
+            LumoraGlassIconButton(
+                icon = Icons.Outlined.Search,
+                contentDescription = "Search albums",
+                onClick = { showSearch = !showSearch }
+            )
             Box {
-                IconButton(onClick = { showSortMenu = true }) {
-                    androidx.compose.material3.Icon(Icons.Outlined.MoreVert, contentDescription = "Album options")
-                }
+                LumoraGlassIconButton(
+                    icon = Icons.Outlined.MoreVert,
+                    contentDescription = "Album options",
+                    onClick = { showSortMenu = true }
+                )
                 DropdownMenu(
                     expanded = showSortMenu,
                     onDismissRequest = { showSortMenu = false }
@@ -344,7 +378,13 @@ fun AlbumsScreen(
                 singleLine = true,
                 placeholder = { Text("Search albums") },
                 leadingIcon = { androidx.compose.material3.Icon(Icons.Outlined.Search, contentDescription = null) },
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(16.dp),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.26f)
+                )
             )
         }
         LumoraSectionHeader(
@@ -368,8 +408,8 @@ fun AlbumsScreen(
                     description = "Try another album name or clear your search."
                 )
             }
-            else -> SamsungAlbumGrid(
-                albums = visibleAlbums.map { SamsungAlbumItem(it.key, it.value) },
+            else -> LumoraAlbumGrid(
+                albums = visibleAlbums.map { LumoraAlbumGridItem(it.key, it.value) },
                 onOpenPhoto = onOpenPhoto,
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )

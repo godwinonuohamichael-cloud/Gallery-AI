@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.lumora.galleryai.ai.ModelCatalog
 import com.lumora.galleryai.ai.ModelCatalogEntry
 import com.lumora.galleryai.ui.components.LumoraBackHeader
+import com.lumora.galleryai.ui.components.LumoraGlassPanel
+import com.lumora.galleryai.ui.components.LumoraGlassButton
 import com.lumora.galleryai.ui.components.LumoraSectionHeader
 import com.lumora.galleryai.ui.components.LumoraStatusPill
 import com.lumora.galleryai.ui.components.LumoraStatusTone
@@ -70,16 +72,15 @@ fun ModelManagerScreen(
             installState = "TFLite file is bundled in the APK assets. The model check verifies its pinned SHA-256 before inference."
         )
 
-        Button(
+        LumoraGlassButton(
+            text = if (modelChecking) "Checking both models…" else "Run integrity and inference checks",
             onClick = onRunValidation,
             enabled = !modelChecking,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Text(if (modelChecking) "Checking both models…" else "Run model integrity and inference checks")
-        }
+            filled = true
+        )
 
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f))) {
+        LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 22) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -121,7 +122,7 @@ private fun ModelDetailsCard(
     statusText: String,
     installState: String
 ) {
-    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.56f))) {
+    LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 24) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 icon()

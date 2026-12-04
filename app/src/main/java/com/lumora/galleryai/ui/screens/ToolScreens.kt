@@ -64,6 +64,9 @@ import com.lumora.galleryai.data.PhotoAdjustments
 import com.lumora.galleryai.data.PhotoCropPreset
 import com.lumora.galleryai.data.ThemeSettings
 import com.lumora.galleryai.ui.components.LumoraBackHeader
+import com.lumora.galleryai.ui.components.LumoraGlassPanel
+import com.lumora.galleryai.ui.components.LumoraGlassButton
+import com.lumora.galleryai.ui.components.LumoraGlassChip
 import com.lumora.galleryai.ui.components.LumoraEmptyState
 import com.lumora.galleryai.ui.components.LumoraPageHeader
 import com.lumora.galleryai.ui.components.LumoraSectionHeader
@@ -110,12 +113,7 @@ fun AiStudioScreen(
         )
 
         LumoraSectionHeader("On-device model health", "Local engines")
-        Card(
-            shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
-            )
-        ) {
+        LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 26) {
             Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ToolIconTile(Icons.Outlined.PhotoSizeSelectLarge)
@@ -146,19 +144,23 @@ fun AiStudioScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Button(onClick = onRecheck, enabled = !modelChecking, shape = RoundedCornerShape(14.dp)) {
-                        Text(if (modelChecking) "Testing…" else "Run model test")
-                    }
+                    LumoraGlassButton(
+                        text = if (modelChecking) "Testing…" else "Run model test",
+                        onClick = onRecheck,
+                        enabled = !modelChecking,
+                        filled = false
+                    )
                 }
             }
         }
 
         LumoraSectionHeader("Model library", "On-device status")
-        OutlinedButton(
+        LumoraGlassButton(
+            text = "Open Model Manager",
             onClick = onOpenModelManager,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(15.dp)
-        ) { Text("Open Model Manager") }
+            filled = false
+        )
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             ModelFeatureRow(
                 icon = Icons.Outlined.ImageSearch,
@@ -214,12 +216,9 @@ private fun StudioLaunchCard(
     status: String,
     onClick: () -> Unit
 ) {
-    Card(
+    LumoraGlassPanel(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.66f)
-        )
+        cornerRadius = 24
     ) {
         Row(
             Modifier.fillMaxWidth().padding(17.dp),
@@ -344,10 +343,7 @@ fun EditorScreen(
                 trailingText = if (enhancedBitmap != null) "${enhancementScale}× output" else "Preview"
             )
 
-            Card(
-                shape = RoundedCornerShape(25.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.64f))
-            ) {
+            LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 25) {
                 BoxWithConstraints(
                     Modifier.fillMaxWidth().height(370.dp).padding(7.dp),
                     contentAlignment = Alignment.Center
@@ -383,53 +379,42 @@ fun EditorScreen(
                                 modifier = Modifier.fillMaxSize()
                             )
 
-                            // Original Samsung cropper layout supplies the crop frame,
-                            // scrim and rule-of-thirds overlay. LUMORA's existing
-                            // PhotoAdjustments code applies the selected ratio on save.
-                            androidx.compose.ui.viewinterop.AndroidView(
-                                modifier = Modifier.fillMaxSize(),
-                                factory = { cropContext ->
-                                    android.view.LayoutInflater.from(cropContext)
-                                        .inflate(
-                                            com.lumora.galleryai.R.layout.sgr_image_cropper_fragment_layout,
-                                            null,
-                                            false
-                                        ).apply {
-                                            background = android.graphics.drawable.ColorDrawable(
-                                                android.graphics.Color.TRANSPARENT
-                                            )
-                                            findViewById<com.samsung.android.gallery.widget.photoview.PhotoPreView>(
-                                                com.lumora.galleryai.R.id.sgr_viewer_preview
-                                            )?.visibility = android.view.View.GONE
-                                            findViewById<com.samsung.android.gallery.widget.photoview.CropPhotoView>(
-                                                com.lumora.galleryai.R.id.sgr_photo_view
-                                            )?.visibility = android.view.View.GONE
-                                            findViewById<android.view.View>(
-                                                com.lumora.galleryai.R.id.sgr_edit_bottom_navigation
-                                            )?.visibility = android.view.View.GONE
-                                            findViewById<androidx.appcompat.widget.SeslProgressBar>(
-                                                com.lumora.galleryai.R.id.sgr_progressCircle
-                                            )?.visibility = android.view.View.GONE
-                                            findViewById<com.samsung.android.gallery.widget.crop.CropViewImpl>(
-                                                com.lumora.galleryai.R.id.sgr_crop_view
-                                            )?.apply {
-                                                visibility = if (cropRatio == null) android.view.View.GONE else android.view.View.VISIBLE
-                                                setAspectRatio(cropRatio)
-                                            }
-                                        }
-                                },
-                                update = { cropHost ->
-                                    cropHost.background = android.graphics.drawable.ColorDrawable(
-                                        android.graphics.Color.TRANSPARENT
+                            // LUMORA draws its own crop frame and rule-of-thirds grid in Compose.
+                            if (cropRatio != null) {
+                                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                                    val stroke = 1.dp.toPx()
+                                    val inset = stroke / 2f
+                                    val frame = androidx.compose.ui.geometry.Rect(
+                                        inset,
+                                        inset,
+                                        size.width - inset,
+                                        size.height - inset
                                     )
-                                    cropHost.findViewById<com.samsung.android.gallery.widget.crop.CropViewImpl>(
-                                        com.lumora.galleryai.R.id.sgr_crop_view
-                                    )?.apply {
-                                        visibility = if (cropRatio == null) android.view.View.GONE else android.view.View.VISIBLE
-                                        setAspectRatio(cropRatio)
+                                    drawRoundRect(
+                                        color = Color.White.copy(alpha = 0.92f),
+                                        topLeft = frame.topLeft,
+                                        size = frame.size,
+                                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()),
+                                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke)
+                                    )
+                                    for (fraction in listOf(1f / 3f, 2f / 3f)) {
+                                        val x = size.width * fraction
+                                        val y = size.height * fraction
+                                        drawLine(
+                                            Color.White.copy(alpha = 0.34f),
+                                            androidx.compose.ui.geometry.Offset(x, 0f),
+                                            androidx.compose.ui.geometry.Offset(x, size.height),
+                                            strokeWidth = 0.8.dp.toPx()
+                                        )
+                                        drawLine(
+                                            Color.White.copy(alpha = 0.34f),
+                                            androidx.compose.ui.geometry.Offset(0f, y),
+                                            androidx.compose.ui.geometry.Offset(size.width, y),
+                                            strokeWidth = 0.8.dp.toPx()
+                                        )
                                     }
                                 }
-                            )
+                            }
                         }
                         if (enhancedBitmap != null) {
                             Image(
@@ -457,12 +442,7 @@ fun EditorScreen(
             }
 
             if (enhancedBitmap == null) {
-                Card(
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f)
-                    )
-                ) {
+                LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 22) {
                     Column(
                         Modifier.fillMaxWidth().padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
@@ -475,11 +455,11 @@ fun EditorScreen(
                             horizontalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
                             PhotoCropPreset.entries.forEach { preset ->
-                                FilterChip(
+                                LumoraGlassChip(
+                                    label = preset.label,
                                     selected = cropPreset == preset,
                                     onClick = { cropPreset = preset },
-                                    enabled = !isSavingAdjustedCopy,
-                                    label = { Text(preset.label) }
+                                    enabled = !isSavingAdjustedCopy
                                 )
                             }
                         }
@@ -489,10 +469,12 @@ fun EditorScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("Rotation · ${rotationDegrees}°", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                            OutlinedButton(
+                            LumoraGlassButton(
+                                text = "Rotate 90°",
                                 onClick = { rotationDegrees = (rotationDegrees + 90) % 360 },
-                                enabled = !isSavingAdjustedCopy
-                            ) { Text("Rotate 90°") }
+                                enabled = !isSavingAdjustedCopy,
+                                filled = false
+                            )
                         }
                         Text("Brightness · ${(brightness * 100).toInt()}", style = MaterialTheme.typography.labelLarge)
                         Slider(value = brightness, onValueChange = { brightness = it }, valueRange = -0.25f..0.25f, enabled = !isSavingAdjustedCopy)
@@ -506,7 +488,8 @@ fun EditorScreen(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            OutlinedButton(
+                            LumoraGlassButton(
+                                text = "Reset",
                                 onClick = {
                                     brightness = 0f
                                     contrast = 1f
@@ -516,13 +499,16 @@ fun EditorScreen(
                                     cropPreset = PhotoCropPreset.ORIGINAL
                                 },
                                 enabled = !isSavingAdjustedCopy,
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Reset") }
-                            Button(
+                                modifier = Modifier.weight(1f),
+                                filled = false
+                            )
+                            LumoraGlassButton(
+                                text = if (isSavingAdjustedCopy) "Saving…" else "Save adjusted copy",
                                 onClick = { onSaveAdjustedCopy(photoAdjustments) },
                                 enabled = !isSavingAdjustedCopy,
-                                modifier = Modifier.weight(1.4f)
-                            ) { Text(if (isSavingAdjustedCopy) "Saving…" else "Save adjusted copy") }
+                                modifier = Modifier.weight(1.4f),
+                                filled = true
+                            )
                         }
                         adjustedSaveStatus?.let {
                             Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
@@ -555,15 +541,15 @@ fun EditorScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    androidx.compose.material3.FilterChip(
+                    LumoraGlassChip(
+                        label = "2× output",
                         selected = requestedScale == 2,
-                        onClick = { requestedScale = 2 },
-                        label = { Text("2× output") }
+                        onClick = { requestedScale = 2 }
                     )
-                    androidx.compose.material3.FilterChip(
+                    LumoraGlassChip(
+                        label = "4× output",
                         selected = requestedScale == 4,
-                        onClick = { requestedScale = 4 },
-                        label = { Text("4× output") }
+                        onClick = { requestedScale = 4 }
                     )
                 }
             }
@@ -575,54 +561,55 @@ fun EditorScreen(
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Processing ${(progress * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
-                    OutlinedButton(onClick = onCancel) { Text("Cancel") }
+                    LumoraGlassButton(text = "Cancel", onClick = onCancel, filled = false)
                 }
             } else if (enhancedBitmap != null) {
-                Button(
+                LumoraGlassButton(
+                    text = if (isSaving) "Saving…" else "Save enhanced copy",
                     onClick = onSaveResult,
                     enabled = !isSaving,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text(if (isSaving) "Saving…" else "Save enhanced copy")
-                }
-                OutlinedButton(
+                    filled = true
+                )
+                LumoraGlassButton(
+                    text = "Discard result",
                     onClick = onClearResult,
                     enabled = !isSaving,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
-                ) { Text("Discard result") }
+                    filled = false
+                )
             } else {
-                Button(
+                LumoraGlassButton(
+                    text = "Enhance photo · ${requestedScale}×",
+                    icon = Icons.Outlined.AutoAwesome,
                     onClick = { onUpscale(requestedScale) },
                     enabled = modelReady,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
-                    Spacer(Modifier.size(9.dp))
-                    Text("Enhance photo · ${requestedScale}×")
-                }
+                    filled = true
+                )
                 if (!modelReady) {
                     Text(
                         "The local model must pass its device test before enhancement is enabled.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    OutlinedButton(onClick = onOpenAi, modifier = Modifier.fillMaxWidth()) { Text("Open AI Studio") }
+                    LumoraGlassButton(
+                        text = "Open AI Studio",
+                        onClick = onOpenAi,
+                        modifier = Modifier.fillMaxWidth(),
+                        filled = false
+                    )
                 }
             }
 
-            OutlinedButton(
+            LumoraGlassButton(
+                text = "Remove background with AI",
+                icon = Icons.Outlined.ImageSearch,
                 onClick = onOpenBackgroundIsolation,
                 enabled = !isProcessing && !isSaving,
                 modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Icon(Icons.Outlined.ImageSearch, contentDescription = null)
-                Spacer(Modifier.size(8.dp))
-                Text("Remove background with AI")
-            }
+                filled = false
+            )
 
             processingError?.let {
                 LumoraStatusPill(it, LumoraStatusTone.Error, modifier = Modifier.fillMaxWidth())
@@ -630,12 +617,13 @@ fun EditorScreen(
             saveStatus?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
-            OutlinedButton(
+            LumoraGlassButton(
+                text = "Choose another photo",
                 onClick = onChoosePhoto,
                 enabled = !isProcessing && !isSaving,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
-            ) { Text("Choose another photo") }
+                filled = false
+            )
         }
     }
 }
@@ -673,12 +661,7 @@ fun SettingsScreen(
             action = "Open",
             onClick = onOpenModelManager
         )
-        Card(
-            shape = RoundedCornerShape(21.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-            )
-        ) {
+        LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 21) {
             Row(
                 Modifier.fillMaxWidth().padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -701,12 +684,7 @@ fun SettingsScreen(
                 )
             }
         }
-        Card(
-            shape = RoundedCornerShape(21.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-            )
-        ) {
+        LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 21) {
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(25.dp))
                 Column(Modifier.weight(1f).padding(start = 13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -733,12 +711,7 @@ private fun SettingsActionCard(
     action: String,
     onClick: () -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(21.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-        )
-    ) {
+    LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 21) {
         Row(
             Modifier.fillMaxWidth().padding(15.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -749,7 +722,7 @@ private fun SettingsActionCard(
                 Text(title, fontWeight = FontWeight.SemiBold)
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            OutlinedButton(onClick = onClick, shape = RoundedCornerShape(14.dp)) { Text(action) }
+            LumoraGlassButton(text = action, onClick = onClick, filled = false)
         }
     }
 }

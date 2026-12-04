@@ -40,17 +40,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lumora.galleryai.data.ThemeSettings
 import com.lumora.galleryai.ui.components.LumoraBackHeader
+import com.lumora.galleryai.ui.components.LumoraGlassPanel
+import com.lumora.galleryai.ui.components.LumoraGlassChip
 
 private data class ThemePreset(val name: String, val accent: Long, val dark: Boolean)
 
 private val accentPalette = listOf(
-    0xFF387AFFL, 0xFF598FFFL, 0xFF2E65D4L, 0xFF88D7C9L,
+    0xFF9B8BFFL, 0xFF83A9FFL, 0xFF5D77CCL, 0xFF79D9D0L,
     0xFFFFA8C4L, 0xFFFFB36BL, 0xFFB8D68DL, 0xFFD0D1DCL,
     0xFF7565D8L, 0xFF367E78L, 0xFFC99A70L, 0xFFE16F64L
 )
 
 private val presets = listOf(
-    ThemePreset("Signature", 0xFF387AFF, true),
+    ThemePreset("Signature", 0xFF9B8BFF, true),
     ThemePreset("Midnight", 0xFF86A9FF, true),
     ThemePreset("Obsidian", 0xFFD0D1DC, true),
     ThemePreset("Aurora", 0xFF88D7C9, true),
@@ -78,15 +80,15 @@ fun ThemeStudioScreen(
             Modifier.fillMaxSize().padding(horizontal = 20.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
-                shape = RoundedCornerShape(26.dp)
+            LumoraGlassPanel(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = 26
             ) {
                 Column(Modifier.fillMaxWidth().padding(18.dp)) {
                     Text("Live appearance", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        listOf(if (settings.preset == "LUMORA Signature" || settings.preset == "Signature") Color(0xFF387AFF) else Color(settings.accentArgb), MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)).forEach { color ->
+                        listOf(if (settings.preset == "LUMORA Signature" || settings.preset == "Signature") Color(0xFF9B8BFF) else Color(settings.accentArgb), MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)).forEach { color ->
                             Spacer(Modifier.weight(1f).height(58.dp).clip(RoundedCornerShape(14.dp)).background(color))
                         }
                     }
@@ -102,7 +104,8 @@ fun ThemeStudioScreen(
                     presets.chunked(2).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { preset ->
-                                FilterChip(
+                                LumoraGlassChip(
+                                    label = preset.name,
                                     selected = settings.preset == preset.name || (preset.name == "Signature" && settings.preset == "LUMORA Signature"),
                                     onClick = {
                                         onChange(settings.copy(
@@ -111,10 +114,6 @@ fun ThemeStudioScreen(
                                             darkMode = preset.dark,
                                             followSystem = false
                                         ))
-                                    },
-                                    label = { Text(preset.name) },
-                                    leadingIcon = {
-                                        Spacer(Modifier.size(12.dp).clip(CircleShape).background(Color(preset.accent)))
                                     },
                                     modifier = Modifier.weight(1f)
                                 )
@@ -135,20 +134,20 @@ fun ThemeStudioScreen(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    FilterChip(
+                    LumoraGlassChip(
+                        label = "System",
                         selected = settings.followSystem,
-                        onClick = { onChange(settings.copy(followSystem = true)) },
-                        label = { Text("System") }
+                        onClick = { onChange(settings.copy(followSystem = true)) }
                     )
-                    FilterChip(
+                    LumoraGlassChip(
+                        label = "Dark",
                         selected = !settings.followSystem && settings.darkMode,
-                        onClick = { onChange(settings.copy(followSystem = false, darkMode = true)) },
-                        label = { Text("Dark") }
+                        onClick = { onChange(settings.copy(followSystem = false, darkMode = true)) }
                     )
-                    FilterChip(
+                    LumoraGlassChip(
+                        label = "Light",
                         selected = !settings.followSystem && !settings.darkMode,
-                        onClick = { onChange(settings.copy(followSystem = false, darkMode = false)) },
-                        label = { Text("Light") }
+                        onClick = { onChange(settings.copy(followSystem = false, darkMode = false)) }
                     )
                 }
             }
@@ -184,9 +183,9 @@ fun ThemeStudioScreen(
                 Text("Liquid Glass", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("Surface intensity · ${(settings.glassIntensity * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Slider(value = settings.glassIntensity, onValueChange = { onChange(settings.copy(glassIntensity = it)) })
-                Text("Backdrop softness · ${(settings.blurIntensity * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Frost density · ${(settings.blurIntensity * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Slider(value = settings.blurIntensity, onValueChange = { onChange(settings.copy(blurIntensity = it)) })
-                Text("Glass currently uses a translucent layered treatment; true backdrop blur will be enabled only where the device rendering path is verified.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Frost density adjusts the translucent surface opacity. Live backdrop blur and optical refraction are not enabled in this build.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Row(Modifier.fillMaxWidth().padding(bottom = 28.dp), verticalAlignment = Alignment.CenterVertically) {

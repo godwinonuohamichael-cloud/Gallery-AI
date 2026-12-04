@@ -51,6 +51,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.roundToInt
+import com.lumora.galleryai.ui.components.LumoraGlassPanel
+import com.lumora.galleryai.ui.components.LumoraGlassButton
+import com.lumora.galleryai.ui.components.LumoraGlassChip
 
 @Composable
 fun BackgroundIsolationScreen(
@@ -93,11 +96,11 @@ fun BackgroundIsolationScreen(
         )
 
         if (photoUri == null) {
-            Card(shape = RoundedCornerShape(22.dp)) {
+            LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 22) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(Icons.Outlined.Image, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
                     Text("Choose a photograph in the Editor first.", style = MaterialTheme.typography.titleMedium)
-                    OutlinedButton(onClick = onBack) { Text("Back to Editor") }
+                    LumoraGlassButton(text = "Back to Editor", onClick = onBack, filled = false)
                 }
             }
         } else {
@@ -216,28 +219,21 @@ fun BackgroundIsolationScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     replacementColors.forEach { (label, value) ->
-                        FilterChip(
+                        LumoraGlassChip(
+                            label = label,
                             selected = selectedBackgroundPhotoUri == null && selectedBackgroundColor == value,
-                            onClick = { onSelectBackgroundColor(value) },
-                            label = { Text(label) }
+                            onClick = { onSelectBackgroundColor(value) }
                         )
                     }
                 }
-                OutlinedButton(
+                LumoraGlassButton(
+                    text = if (selectedBackgroundPhotoUri == null) "Choose a photo background" else "Change photo background",
+                    icon = Icons.Outlined.Image,
                     onClick = onChooseBackgroundPhoto,
                     enabled = !isSaving,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Outlined.Image, contentDescription = null)
-                    Spacer(Modifier.size(8.dp))
-                    Text(
-                        if (selectedBackgroundPhotoUri == null) {
-                            "Choose a photo background"
-                        } else {
-                            "Change photo background"
-                        }
-                    )
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                    filled = false
+                )
                 if (selectedBackgroundPhotoUri != null) {
                     Text(
                         "Photo zoom · ${"%.1f".format(photoBackgroundZoom)}×",
@@ -269,32 +265,32 @@ fun BackgroundIsolationScreen(
                         valueRange = -1f..1f,
                         enabled = !isSaving
                     )
-                    OutlinedButton(
+                    LumoraGlassButton(
+                        text = "Reset photo framing",
                         onClick = onResetPhotoBackgroundFraming,
                         enabled = !isSaving,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Reset photo framing") }
+                        modifier = Modifier.fillMaxWidth(),
+                        filled = false
+                    )
                 }
-                Button(
+                LumoraGlassButton(
+                    text = when {
+                        selectedBackgroundPhotoUri != null -> if (isSaving) "Saving JPEG…" else "Save JPEG with photo background"
+                        selectedBackgroundColor == null -> if (isSaving) "Saving PNG…" else "Save transparent PNG"
+                        else -> if (isSaving) "Saving JPEG…" else "Save JPEG with background"
+                    },
                     onClick = onSave,
                     enabled = !isSaving,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    val saveLabel = when {
-                        selectedBackgroundPhotoUri != null ->
-                            if (isSaving) "Saving JPEG…" else "Save JPEG with photo background"
-                        selectedBackgroundColor == null ->
-                            if (isSaving) "Saving PNG…" else "Save transparent PNG"
-                        else ->
-                            if (isSaving) "Saving JPEG…" else "Save JPEG with background"
-                    }
-                    Text(saveLabel)
-                }
-                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    filled = true
+                )
+                LumoraGlassButton(
+                    text = "Discard cutout",
                     onClick = onClear,
                     enabled = !isSaving,
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Discard cutout") }
+                    modifier = Modifier.fillMaxWidth(),
+                    filled = false
+                )
             } else if (isProcessing) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 Text(
@@ -303,24 +299,26 @@ fun BackgroundIsolationScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                Button(
+                LumoraGlassButton(
+                    text = "Create transparent cutout",
+                    icon = Icons.Outlined.AutoAwesome,
                     onClick = onIsolate,
                     enabled = segmentationReady,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
-                    Spacer(Modifier.size(8.dp))
-                    Text("Create transparent cutout")
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                    filled = true
+                )
                 if (!segmentationReady) {
                     Text(
                         "The segmentation model must pass its on-device check before this tool can run.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    OutlinedButton(onClick = onOpenAi, modifier = Modifier.fillMaxWidth()) {
-                        Text("Open AI Studio")
-                    }
+                    LumoraGlassButton(
+                        text = "Open AI Studio",
+                        onClick = onOpenAi,
+                        modifier = Modifier.fillMaxWidth(),
+                        filled = false
+                    )
                 }
             }
 

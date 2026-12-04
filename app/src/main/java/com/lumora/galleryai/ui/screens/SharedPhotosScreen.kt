@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.lumora.galleryai.ui.components.LumoraPageHeader
+import com.lumora.galleryai.ui.components.LumoraGlassButton
 
 @Composable
 fun SharedPhotosScreen(
@@ -55,13 +56,7 @@ fun SharedPhotosScreen(
             subtitle = "Choose a photo to view or edit it in LUMORA.",
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
             trailing = {
-                OutlinedButton(
-                    onClick = onDone,
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = PaddingValues(horizontal = 15.dp, vertical = 10.dp)
-                ) {
-                    Text("Done")
-                }
+                LumoraGlassButton(text = "Done", onClick = onDone, filled = false)
             }
         )
 

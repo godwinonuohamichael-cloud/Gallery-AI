@@ -1,7 +1,5 @@
 package com.lumora.galleryai.ui.components
 
-import com.lumora.galleryai.R
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,10 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Icon
@@ -28,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,10 +31,7 @@ enum class LumoraStatusTone {
     Ready, Working, Quiet, Caution, Error
 }
 
-/**
- * Shared page heading used across top-level LUMORA screens.
- * The optional trailing slot is intended for a single high-value screen action.
- */
+/** Shared title system for all LUMORA destinations. */
 @Composable
 fun LumoraPageHeader(
     eyebrow: String,
@@ -82,7 +72,7 @@ fun LumoraPageHeader(
     }
 }
 
-/** Consistent section title and optional secondary value/action. */
+/** Consistent section heading and secondary label. */
 @Composable
 fun LumoraSectionHeader(
     title: String,
@@ -110,7 +100,7 @@ fun LumoraSectionHeader(
     }
 }
 
-/** Compact status treatment; labels remain explicit rather than relying on colour alone. */
+/** Status has a label as well as colour, so meaning is never colour-only. */
 @Composable
 fun LumoraStatusPill(
     label: String,
@@ -121,7 +111,7 @@ fun LumoraStatusPill(
         LumoraStatusTone.Ready -> MaterialTheme.colorScheme.secondary
         LumoraStatusTone.Working -> MaterialTheme.colorScheme.primary
         LumoraStatusTone.Quiet -> MaterialTheme.colorScheme.onSurfaceVariant
-        LumoraStatusTone.Caution -> colorResource(R.color.sgr_basic_token_orange_50)
+        LumoraStatusTone.Caution -> Color(0xFFFFB36B)
         LumoraStatusTone.Error -> MaterialTheme.colorScheme.error
     }
     Surface(
@@ -139,7 +129,7 @@ fun LumoraStatusPill(
     }
 }
 
-/** Reusable empty-state panel with a single clear next step. */
+/** Frosten empty state with a calm icon well and a single primary action. */
 @Composable
 fun LumoraEmptyState(
     icon: ImageVector,
@@ -149,12 +139,9 @@ fun LumoraEmptyState(
     onAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    LumoraGlassPanel(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
-        )
+        cornerRadius = 28
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(24.dp),
@@ -164,10 +151,15 @@ fun LumoraEmptyState(
             Box(
                 modifier = Modifier
                     .size(58.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(27.dp))
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(27.dp)
+                )
             }
             Spacer(Modifier.height(16.dp))
             Text(
@@ -185,15 +177,17 @@ fun LumoraEmptyState(
             )
             if (!actionLabel.isNullOrBlank() && onAction != null) {
                 Spacer(Modifier.height(18.dp))
-                Button(onClick = onAction, shape = RoundedCornerShape(16.dp)) {
-                    Text(actionLabel)
-                }
+                LumoraGlassButton(
+                    text = actionLabel,
+                    onClick = onAction,
+                    filled = true
+                )
             }
         }
     }
 }
 
-/** Shared sub-page header with an explicit back action. */
+/** Consistent back header using the same glass controls as the viewer. */
 @Composable
 fun LumoraBackHeader(
     eyebrow: String,
@@ -204,16 +198,14 @@ fun LumoraBackHeader(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        androidx.compose.material3.IconButton(onClick = onBack) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        LumoraGlassIconButton(
+            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = "Back",
+            onClick = onBack
+        )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 eyebrow.uppercase(),

@@ -133,3 +133,26 @@ Glass is a design treatment, not a reason to obscure content. Use translucent fi
 - [ ] Screenshots captured from the actual running application.
 
 This is a design plan. It is not proof that every listed screen or visual QA item is complete.
+
+
+## Current design direction — 2026-12-04 (supersedes earlier Samsung UI integration sections)
+
+**Decision:** LUMORA owns its entire presentation. Do not restore Samsung Gallery XML layouts, sgr_* resource IDs, Samsung colours/drawables, com.samsung.* widget adapters or Samsung animation resources. Earlier Samsung import notes in this document are historical only; the resources/adapters described there have been removed from app source.
+
+**Reference:** Aceternity's liquid-glass app-chrome concept. It is adapted as native Kotlin/Jetpack Compose components; no React, TypeScript, Tailwind, Motion web dependency or browser canvas/SVG component is added to this Android app.
+
+**Design language:** deep ink backgrounds, LUMORA violet signature accent, cool aqua secondary accent, soft ambient radial colour fields, rounded frosted surfaces, fine specular borders, restrained shadows, pill controls and spring-animated selected navigation. Use frosted/glass treatment for navigation, action bars, buttons, selection capsules, sheets and supporting panels. Keep actual photographs, thumbnails and cutout previews clear.
+
+**Screen implementation now present:**
+- Pictures and Albums: native adaptive Compose grids, date group labels, photo selection, album covers/counts and glass search/action controls.
+- Collections/menu: LUMORA-owned icon vectors and glass icon tiles.
+- Photo viewer: Compose image display with pinch zoom, pan, tap/double-tap controls, filmstrip, share, favourites, details and edit actions.
+- Editor: custom Compose crop guide/rule-of-thirds overlay, glass adjustment panel, crop choices, rotate/reset, before-after control and enhancement/export actions.
+- AI Studio / Model Manager / Background Isolation / Settings / Theme Studio: shared glass panels, pill controls and frosted action controls.
+- Bottom navigation: four app destinations (Pictures, Albums, Studio, Menu), with a spring-animated active capsule.
+
+**Theme controls:** the selected accent and dark/light appearance control the colour scheme. Glass intensity adjusts highlight/edge/shadow strength; frost density adjusts the opacity of translucent panel fills. These are layered frosted effects, not true live backdrop blur or optical refraction in the current build.
+
+**Device constraints:** favour static gradient and alpha layers over continuously sampled background effects. Preserve touch target sizes, clear photo rendering, smooth scrolling and fallback readability on the Galaxy A26 5G. Respect reduced-motion setting in future animation polish.
+
+**Build/test state:** local Windows build and debug APK packaging passed on 2026-12-04; 51 JVM tests passed. The redesigned APK has not yet been reinstalled and visually validated on the A26. Device QA remains the next milestone.

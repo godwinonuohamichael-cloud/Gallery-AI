@@ -71,7 +71,8 @@ import com.lumora.galleryai.data.ProcessingPreferences
 import com.lumora.galleryai.data.ProcessingPreferencesStore
 import com.lumora.galleryai.data.ThemeSettings
 import com.lumora.galleryai.data.ThemeStore
-import com.lumora.galleryai.ui.samsung.SamsungBottomTabBar
+import com.lumora.galleryai.ui.components.LumoraLiquidGlassBottomBar
+import com.lumora.galleryai.ui.components.LumoraAmbientBackdrop
 import com.lumora.galleryai.ui.screens.AiStudioScreen
 import com.lumora.galleryai.ui.screens.AlbumsScreen
 import com.lumora.galleryai.ui.screens.BackgroundIsolationScreen
@@ -813,7 +814,7 @@ fun LumoraApp(
             else -> Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
-                    SamsungBottomTabBar(
+                    LumoraLiquidGlassBottomBar(
                         selectedIndex = if (showMenuSheet) 3 else MainTab.entries.indexOf(activeTab),
                         onTabSelected = { tabIndex ->
                             if (tabIndex == 3) {
@@ -830,7 +831,8 @@ fun LumoraApp(
                     )
                 }
             ) { innerPadding ->
-                androidx.compose.foundation.layout.Box(Modifier.padding(innerPadding)) {
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(innerPadding)) {
+                    LumoraAmbientBackdrop(Modifier.fillMaxSize())
                     AnimatedContent(
                         targetState = activeTab,
                         label = "gallery_destination_transition",
@@ -912,7 +914,7 @@ fun LumoraApp(
                         ModalBottomSheet(
                             onDismissRequest = { showMenuSheet = false },
                             sheetState = galleryMenuSheetState,
-                            containerColor = MaterialTheme.colorScheme.surface
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
                         ) {
                             GalleryMenuSheet(
                                 onVideos = {

@@ -11,13 +11,13 @@ import kotlinx.coroutines.flow.map
 
 private val Context.lumoraStore by preferencesDataStore(name = "lumora_preferences")
 
-private const val SAMSUNG_GALLERY_BLUE: Long = 0xFF387AFF
+private const val LUMORA_SIGNATURE_VIOLET: Long = 0xFF9B8BFF
 
 data class ThemeSettings(
     val preset: String = "LUMORA Signature",
     val darkMode: Boolean = true,
     val followSystem: Boolean = false,
-    val accentArgb: Long = SAMSUNG_GALLERY_BLUE,
+    val accentArgb: Long = LUMORA_SIGNATURE_VIOLET,
     val glassIntensity: Float = 0.72f,
     val blurIntensity: Float = 0.24f,
     val reducedMotion: Boolean = false
@@ -39,7 +39,7 @@ class ThemeStore(private val context: Context) {
             preset = p[Keys.preset] ?: "LUMORA Signature",
             darkMode = p[Keys.dark] ?: true,
             followSystem = p[Keys.followSystem] ?: false,
-            accentArgb = p[Keys.accent] ?: SAMSUNG_GALLERY_BLUE,
+            accentArgb = p[Keys.accent] ?: LUMORA_SIGNATURE_VIOLET,
             glassIntensity = p[Keys.glass] ?: 0.72f,
             blurIntensity = p[Keys.blur] ?: 0.24f,
             reducedMotion = p[Keys.reducedMotion] ?: false
@@ -52,7 +52,7 @@ class ThemeStore(private val context: Context) {
                 preset = p[Keys.preset] ?: "LUMORA Signature",
                 darkMode = p[Keys.dark] ?: true,
                 followSystem = p[Keys.followSystem] ?: false,
-                accentArgb = p[Keys.accent] ?: SAMSUNG_GALLERY_BLUE,
+                accentArgb = p[Keys.accent] ?: LUMORA_SIGNATURE_VIOLET,
                 glassIntensity = p[Keys.glass] ?: 0.72f,
                 blurIntensity = p[Keys.blur] ?: 0.24f,
                 reducedMotion = p[Keys.reducedMotion] ?: false
