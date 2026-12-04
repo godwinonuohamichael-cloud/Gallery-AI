@@ -1,14 +1,16 @@
 # LUMORA AI — Implementation Status
 
-**Status basis:** local project documentation checked 4 December 2026.  
+**Status basis:** local project documentation and source checked 4 December 2026.  
 **Repository source sync:** 4 December 2026.  
-**Clean public-checkout build:** blocked by intentionally excluded Samsung-derived resources.
+**Local full-project clean build:** passed 4 December 2026.  
+**Clean public-checkout build:** still blocked by intentionally excluded Samsung-derived resources.
 
 ## Status key
 
 - **Reported implemented:** feature is present in the local source record.
 - **Reported tested:** a specific historical test is recorded as passing.
-- **Needs validation:** meaningful device, real-photo, edge-case, or current-checkout verification remains.
+- **Freshly verified locally:** rerun from a clean local build in the Windows project folder on 4 December 2026.
+- **Needs validation:** meaningful device, real-photo, edge-case, or public-checkout verification remains.
 - **Not implemented / not validated:** the project handoff explicitly says the feature is absent or not proven.
 - **Not included in public repository:** material was excluded for licensing, privacy, or build hygiene.
 
@@ -59,16 +61,40 @@
 | Object removal / inpainting | Not implemented / validated | Roadmap item |
 | GIF frame-preserving enhancement | Planned | No tested implementation recorded |
 
-## Historical test evidence
+## Fresh local build and test verification — 4 December 2026
 
-The local documentation records:
-- JVM suite: 51 tests passed, 0 skipped, 0 failures, 0 errors in a documented run.
-- Connected Android incoming-share intent tests: 2 passed in a recorded device run.
-- MediaPipe segmentation fixture test: 1 passed in a separate recorded device run.
-- Standard-vs-Low-memory synthetic segmentation A/B test: 1 passed in a separate recorded run.
-- Historical debug builds completed and were installed/launched on the Galaxy A26.
+A clean Gradle build was run from the full Windows development project directory:
 
-These results were not rerun against the public GitHub checkout during the sync. They are evidence from local development history, not CI status.
+`gradlew.bat clean :app:testDebugUnitTest :app:assembleDebug --no-daemon`
+
+**Result: BUILD SUCCESSFUL.** Gradle reported 46 actionable tasks: 45 executed and one from cache.
+
+Fresh JUnit XML results were read from `app/build/test-results/testDebugUnitTest/`:
+
+| Test suite | Tests | Skipped | Failures | Errors |
+|---|---:|---:|---:|---:|
+| ModelCatalogTest | 5 | 0 | 0 | 0 |
+| ImageExportRepositoryTest | 14 | 0 | 0 | 0 |
+| IncomingImageShareTest | 7 | 0 | 0 | 0 |
+| PhotoAdjustmentsTest | 6 | 0 | 0 | 0 |
+| PhotoDetailsRepositoryTest | 3 | 0 | 0 | 0 |
+| PhotoGalleryQueryTest | 5 | 0 | 0 | 0 |
+| PhotoSelectionTest | 5 | 0 | 0 | 0 |
+| ProcessingMemoryBudgetTest | 6 | 0 | 0 | 0 |
+| **Total** | **51** | **0** | **0** | **0** |
+
+A fresh local debug APK was generated at `app/build/outputs/apk/debug/app-debug.apk` (161,973,290 bytes).
+
+**Scope limitation:** This is a fresh build of the full local Windows project, which has the local Samsung-derived resource bundle and the locally restored, checksum-verified Real-ESRGAN external weights. It does **not** prove the public GitHub checkout builds independently, because the Samsung-derived resources are deliberately excluded from the public repository. No new Galaxy A26 installation or connected-device test was performed as part of this clean build.
+
+Warnings recorded during the build:
+- Gradle 8.14.3 is deprecated for a future Kotlin Gradle Plugin release; the build still passed.
+- A Compose `Divider` call in `PhotoViewerScreen.kt` is deprecated in favour of `HorizontalDivider`.
+- A few native libraries could not be stripped and were packaged as-is.
+
+## Earlier test evidence
+
+The local documentation records earlier connected Android tests for incoming-share intents and MediaPipe segmentation on a Galaxy A26, including synthetic-fixture runs. Those are historical records and were not rerun in this clean JVM/assemble build.
 
 ## Repository completeness
 
@@ -91,7 +117,7 @@ These results were not rerun against the public GitHub checkout during the sync.
 Do not call a release complete until:
 1. Samsung resource references are replaced with original LUMORA resources.
 2. The Real-ESRGAN external weights restore script succeeds and verifies hashes.
-3. A clean build and all tests pass from a fresh checkout.
+3. A clean build and all tests pass from a fresh public checkout.
 4. A current APK is installed and exercised on the Galaxy A26.
 5. Real-photo segmentation, memory and thermal behaviour are evaluated.
 6. Accessibility, privacy, export metadata and release signing are reviewed.
