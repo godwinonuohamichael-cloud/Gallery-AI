@@ -1,92 +1,98 @@
 # LUMORA AI — Implementation Status
 
-**Status basis:** saved project handoff dated 23 November 2026.  
-**Repository status:** documentation seed; source code is not yet present in this GitHub repository.
-
-This file is a historical implementation snapshot, not a fresh build report. Evidence must be rechecked against the current source and device before using these statuses as current release claims.
+**Status basis:** local project documentation checked 4 December 2026.  
+**Repository source sync:** 4 December 2026.  
+**Clean public-checkout build:** blocked by intentionally excluded Samsung-derived resources.
 
 ## Status key
 
-- **Reported implemented and tested:** supported by explicit test or runtime notes in the saved handoff.
-- **Reported implemented:** described as present, but no complete validation evidence is recorded here.
-- **Needs validation:** implementation is reported but meaningful edge cases or quality are not established.
-- **Not implemented / not validated:** explicitly absent or not proven in the handoff.
-- **Not synchronized:** actual source files have not yet been committed to this repository.
+- **Reported implemented:** feature is present in the local source record.
+- **Reported tested:** a specific historical test is recorded as passing.
+- **Needs validation:** meaningful device, real-photo, edge-case, or current-checkout verification remains.
+- **Not implemented / not validated:** the project handoff explicitly says the feature is absent or not proven.
+- **Not included in public repository:** material was excluded for licensing, privacy, or build hygiene.
 
-## Gallery and application
+## Gallery and navigation
 
-| Capability | Historical status | Notes |
+| Capability | Status | Notes |
 |---|---|---|
-| Native Kotlin / Compose app | Reported implemented | Application ID `com.lumora.galleryai` |
+| Native Kotlin / Jetpack Compose app | Reported implemented | Application ID `com.lumora.galleryai` |
 | MediaStore photo gallery | Reported implemented | Permission-aware access |
-| Android Photo Picker import | Reported implemented | Narrow system picker path |
-| Album grouping | Reported implemented | Needs regression verification |
-| Full-screen viewer | Reported implemented | Pinch zoom, pan, and share are reported |
-| Source photo protection | Reported implemented | Exports are separate files |
-| App source in this repo | Not synchronized | Awaiting access to original project directory |
+| Android Photo Picker | Reported implemented | Single and multiple image import |
+| Albums and Collections | Reported implemented | Search, filters, album cards and photo counts recorded |
+| Multi-select / select-all / bulk share | Reported implemented | System-mediated delete approval added |
+| Full-screen viewer | Reported implemented | Pinch zoom, pan, sharing and details |
+| Filmstrip navigation / favourites | Reported implemented | Recent implementation; current APK interaction QA still required |
+| Share images into LUMORA | Reported tested | Connected intent tests recorded |
+| Source photo preservation | Reported implemented | Exports are separate files |
 
-## Themes and interface
+## Themes and UI
 
-| Capability | Historical status | Notes |
+| Capability | Status | Notes |
 |---|---|---|
-| DataStore-backed Theme Studio | Reported implemented | Eight presets reported |
-| Dark/light appearance | Reported implemented | Test across all screens |
-| Accent and glass settings | Reported implemented | Check every control affects UI |
-| Reduced motion preference | Reported implemented | Recheck animation behaviour |
-| True live backdrop blur | Not established | Handoff explicitly warns not to overstate blur; translucent layers/gradients are used |
-| Full UI regression / visual QA | Not complete | Requires systematic device screenshots and interaction checks |
+| DataStore-backed Theme Studio | Reported implemented | Eight presets |
+| Light/dark appearance | Reported implemented | Theme selection persists |
+| Accent and glass settings | Reported implemented | Check each control affects intended screens |
+| Reduced-motion preference | Reported implemented | Full animation audit remains |
+| Translucent / layered glass surfaces | Reported implemented | Do not claim true backdrop blur |
+| Samsung-inspired UI integration | Partially implemented locally | Uses a Samsung-derived resource pack not included in this repository |
+| Accessibility / large text / landscape QA | Needs validation | Not a completed release gate |
+| Independent LUMORA replacements for Samsung resource dependencies | Not complete | Required before a clean public checkout build |
 
-## AI processing
+## AI and editing
 
-| Capability | Historical status | Notes |
+| Capability | Status | Notes |
 |---|---|---|
-| Real-ESRGAN General x4v3 | Reported implemented and CPU-smoke-tested | 4× model only; not a native 2× checkpoint |
-| Tiled 4× export | Reported tested with synthetic workflow | 256×192 to 1024×768, six overlapping tiles |
-| Processing progress and cancellation | Reported implemented | Forced cancellation regression tests remain |
-| Before/after slider | Reported implemented | Verify on large images and after layout changes |
+| Real-ESRGAN General x4v3 | Reported implemented and CPU-tested | Genuine 4× model; requested 2× output is downsampled from the 4× result |
+| Tiled 4× enhancement | Reported tested with synthetic workflow | Tile seam, edge-padding, thermal and large-image tests remain |
+| Progress / cancellation | Reported implemented | Forced-cancellation regression work remains |
+| Before/after comparison | Reported implemented | Retest on large and unusual aspect-ratio images |
 | Person segmentation | Reported implemented and instrumented-tested | MediaPipe Selfie Segmenter, CPU |
-| Transparent PNG export | Reported synthetic end-to-end test passed | Alpha channel and sample points were checked |
+| Transparent PNG export | Reported synthetic end-to-end test passed | Alpha samples and output dimensions checked |
 | Solid-colour background export | Reported synthetic test passed | Six colour choices |
-| Photo background replacement | Reported synthetic test passed | Framing controls need further manual testing |
-| Real-photo segmentation quality | Needs validation | Synthetic fixtures only in recorded tests |
-| Native 2× super-resolution checkpoint | Not implemented / validated | Do not advertise as available |
+| Photo background replacement | Reported synthetic test passed | Preview/export slider traversal still needs review |
+| Low-memory processing preference | Reported implemented | Standard 900,000 px and Low-memory 450,000 px decode budgets |
+| Real-photo segmentation accuracy | Needs validation | Historical checks mainly use synthetic fixtures |
+| Native 2× super-resolution checkpoint | Not implemented / validated | 2× output is not a native 2× model |
 | Denoising | Not implemented / validated | Roadmap item |
 | Face restoration | Not implemented / validated | Roadmap item |
 | Object removal / inpainting | Not implemented / validated | Roadmap item |
 | GIF frame-preserving enhancement | Planned | No tested implementation recorded |
 
-## Historical automated test results
+## Historical test evidence
 
-| Test | Recorded result | Qualification |
-|---|---|---|
-| JVM unit tests | 9 passed; 0 skipped; 0 failures; 0 errors | `ImageExportRepositoryTest.kt`; export sizing/framing geometry |
-| Connected Android processor test | 1 passed; 0 failures | Samsung SM-A266B; synthetic segmentation test fixtures |
-| Real-ESRGAN CPU smoke test | 128×128 input → 512×512 output; example 743 ms | Device-load-sensitive timing |
-| Tiled upscaling workflow | 256×192 → 1024×768; six overlapping tiles; example 4,586 ms | Synthetic workflow and separate JPEG decode verification |
-| Segmentation mask smoke test | 256×256 mask; example 17 ms | Synthetic test data |
+The local documentation records:
+- JVM suite: 51 tests passed, 0 skipped, 0 failures, 0 errors in a documented run.
+- Connected Android incoming-share intent tests: 2 passed in a recorded device run.
+- MediaPipe segmentation fixture test: 1 passed in a separate recorded device run.
+- Standard-vs-Low-memory synthetic segmentation A/B test: 1 passed in a separate recorded run.
+- Historical debug builds completed and were installed/launched on the Galaxy A26.
 
-These figures are reproduced from the saved handoff and have not been rerun during repository initialization.
+These results were not rerun against the public GitHub checkout during the sync. They are evidence from local development history, not CI status.
 
-## Outstanding engineering work
+## Repository completeness
 
-1. Validate segmentation on varied real photographs, including hair, clothing, multiple people, different lighting, and complex backgrounds.
-2. Add memory-pressure/OOM handling and profile realistic large-image workflows.
-3. Test EXIF-rotated images and JPEG, PNG, and WebP export/import paths.
-4. Test the exact 900,000-pixel processing boundary and unusual panoramas/portrait dimensions.
-5. Add forced-cancellation and memory-pressure regression tests.
-6. Continue Real-ESRGAN tile seam, edge padding, orientation, thermal, and near-limit tests.
-7. Recheck photo-background sliders on portrait and landscape cutouts; compare preview framing with saved JPEG output.
-8. Complete visual QA and automated UI regression.
-9. Define production signing, privacy policy, and release packaging.
-10. Synchronize the actual source tree and Gradle wrapper into GitHub.
+| Item | Public repository state |
+|---|---|
+| Kotlin app source | Included |
+| Unit tests | Included |
+| Connected Android tests | Included |
+| Gradle scripts and wrapper | Included |
+| LUMORA-owned Android manifest/resources | Included |
+| ONNX graph and TFLite model | Included |
+| Real-ESRGAN external weights `.data` | Restored by script; not committed |
+| Samsung `sgr_*` resources and assets | Excluded pending permission or original replacements |
+| Samsung reference APK / decoded tree | Excluded |
+| Local SDK path / signing files / build outputs | Excluded |
+| Project-wide licence | Not selected |
 
 ## Release gate
 
-Do not call a public release complete until:
-
-- The repository contains the buildable source and Gradle wrapper.
-- Dependency and model licences are documented.
-- Unit and device tests pass from a clean checkout.
-- Real-photo quality and edge cases are evaluated.
-- Permissions and privacy behaviour are documented.
-- No secrets, local keys, personal media, or machine-specific local configuration are committed.
+Do not call a release complete until:
+1. Samsung resource references are replaced with original LUMORA resources.
+2. The Real-ESRGAN external weights restore script succeeds and verifies hashes.
+3. A clean build and all tests pass from a fresh checkout.
+4. A current APK is installed and exercised on the Galaxy A26.
+5. Real-photo segmentation, memory and thermal behaviour are evaluated.
+6. Accessibility, privacy, export metadata and release signing are reviewed.
+7. Third-party notices and the project-wide licensing decision are complete.

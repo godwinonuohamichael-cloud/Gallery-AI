@@ -2,113 +2,90 @@
 
 **See more. Restore more.**
 
-LUMORA AI is an offline-first Android gallery and AI photo-editing project focused on bringing practical, locally executed image enhancement to everyday Android devices. The initial target is the Samsung Galaxy A26 5G.
+LUMORA AI is a native Android gallery and local AI photo-editing project. It is designed around a privacy-first workflow and is currently optimized for the Samsung Galaxy A26 5G.
 
-This repository is the public project home for LUMORA AI. It is named **Gallery-AI** on GitHub, while the application and product identity are **LUMORA AI**.
+This GitHub repository is the public development home for the LUMORA AI product (repository name: **Gallery-AI**).
 
-> **Repository status:** documentation seed. The Android source tree has not yet been synchronized into this repository. The current implementation and test notes below come from the project handoff dated **23 November 2026**; they are not a claim that the source code is present in this repository.
+> **Important repository/build note:** The application source and tests have been synchronized from the Windows development project. The working local app also imports a large Samsung Gallery resource pack (4,487 resource files plus Samsung Gallery assets). Those imported resources and the reference APK are deliberately not redistributed in this repository because the project does not contain a separate license granting permission to publish those Samsung-owned files. Some current UI source files still reference that resource pack, so a clean checkout is **not yet independently buildable**. See [Repository Sync Notes](docs/REPOSITORY_SYNC_NOTES.md).
 
-## Product goals
+## Features reported in the development project
 
-- A polished photo gallery with Photos, Albums, and a full-screen viewer.
-- A professional editing experience with before/after comparison and separate exports.
-- Local AI image enhancement and subject isolation.
-- A customizable interface with light/dark modes and a restrained glass-inspired design system.
-- Private-by-default processing: photographs are processed on-device, not sent to a cloud image-processing service.
-- Reliable operation on the Galaxy A26 5G, with realistic memory, thermal, and CPU constraints.
+- Native Kotlin / Jetpack Compose gallery using MediaStore, permission-aware access, and Android Photo Picker.
+- Photos and Albums navigation, date grouping, album filtering/search, multi-select, and sharing.
+- Full-screen image viewer with pinch zoom, pan, filmstrip navigation, details, and favourites.
+- DataStore-backed Theme Studio with eight presets, light/dark appearance, accent settings, glass treatment controls, and reduced-motion preference.
+- Local Real-ESRGAN General x4v3 4× enhancement through ONNX Runtime Android.
+- Local MediaPipe Selfie Segmenter for person isolation, transparent PNG export, solid-colour backgrounds, and photo backgrounds.
+- Processing preferences with Standard and Low-memory decode budgets.
+- Export to separate output files; source photographs are not overwritten automatically.
 
-## Reported implementation snapshot
+Feature state and evidence are detailed in [Implementation Status](docs/IMPLEMENTATION_STATUS.md). Planned or unvalidated tools must not be described as finished.
 
-The latest saved handoff reports the following work as of 23 November 2026:
+## Current source and repository contents
 
-| Area | Reported state |
-|---|---|
-| Native app | Kotlin and Jetpack Compose application; package ID `com.lumora.galleryai` |
-| Gallery | MediaStore-backed Photos, album grouping, Photo Picker import |
-| Viewer | Full-screen view, pinch zoom, pan, and sharing |
-| Themes | DataStore-backed Theme Studio with eight presets, light/dark mode, accent and glass preferences |
-| 4× enhancement | Real-ESRGAN General x4v3 through ONNX Runtime Android; tiled CPU processing |
-| Subject isolation | MediaPipe Selfie Segmenter on CPU; transparent PNG and background-composite exports |
-| Tests | 9 JVM tests reported passing; 1 connected segmentation processor test reported passing |
-| Real-photo segmentation quality | Not yet validated in the saved handoff |
-| GPU / NPU acceleration | Not claimed |
-| Other restoration tools | 2× native checkpoint, denoising, face restoration, and object removal remain unimplemented or unvalidated |
+The repository contains the Kotlin application source, unit tests, connected Android tests, Gradle project configuration and wrapper, LUMORA-owned Android resources, model notices, and selected synthetic-image validation utilities.
 
-See [Implementation Status](docs/IMPLEMENTATION_STATUS.md) and [Project Handoff](docs/PROJECT_HANDOFF.md) for qualifications and test details.
+Not included:
+- Samsung Gallery reference APK, decoded APK tree, imported Samsung `sgr_*` Android resources, and the `sgr_samsung_gallery` asset pack.
+- Gradle caches, generated build folders, APK/AAB outputs, local machine configuration, user photos, phone screenshots, and private network/device identifiers.
+- The Real-ESRGAN external weight-data file (`.data`); restore it with the checksum-verifying script below.
 
-## Technology direction
+## Restore the Real-ESRGAN external weight asset
+
+The ONNX graph and MediaPipe TFLite model are committed. The Real-ESRGAN ONNX graph uses a separate external weights file. To restore the exact file from the recorded Qualcomm AI Hub archive:
+
+```powershell
+python tools/restore_model_assets.py
+```
+
+The script downloads the versioned upstream archive, validates its SHA-256, extracts the ONNX graph and external weights, checks both file hashes, and writes them under `app/src/main/assets/models/`. It does not upload photographs or call a cloud inference service.
+
+See [AI Model Registry](docs/AI_MODEL_REGISTRY.md) for model details, provenance, checksums, runtime, and notices.
+
+## Technology
 
 - Kotlin
-- Android Gradle Plugin / Gradle
-- Jetpack Compose and Material 3
-- MVVM-style separation of UI, data, editing, and AI processing
+- Android Gradle Plugin and Gradle wrapper
+- Jetpack Compose / Material 3
 - Android MediaStore and Photo Picker
-- DataStore for theme preferences
-- ONNX Runtime Android for the reported Real-ESRGAN model
-- MediaPipe Tasks Vision for the reported person-segmentation model
+- DataStore Preferences
+- ONNX Runtime Android
+- MediaPipe Tasks Vision
 
-The exact dependency versions and build configuration must be confirmed against the source tree when it is synchronized.
+Versions are pinned in the Gradle files. Review compatibility before upgrading.
 
-## Planned repository layout
+## Build status and setup
 
-```text
-Gallery-AI/
-├── app/                         # Android application source (to be synchronized)
-├── docs/
-│   ├── AI_MODEL_REGISTRY.md
-│   ├── ARCHITECTURE.md
-│   ├── IMPLEMENTATION_STATUS.md
-│   ├── PROJECT_HANDOFF.md
-│   ├── ROADMAP.md
-│   └── UI_PLAN.md
-├── tools/                       # Reproducible test/validation utilities, if present
-├── .gitignore
-├── CONTRIBUTING.md
-└── README.md
+The historical Windows project used JDK 17, Android SDK Platform 36, Gradle 8.14.3, and Android Gradle Plugin 8.13.0.
+
+After the Samsung-derived resource references have been replaced with LUMORA-owned equivalents, and after restoring the Real-ESRGAN external weights, build with:
+
+```powershell
+.\gradlew.bat --no-daemon :app:assembleDebug
 ```
 
-The layout above is the intended organization. Directories marked “to be synchronized” are not represented as implemented source in this documentation-only seed.
+The current public checkout is not expected to build until that resource migration is complete. Do not treat the saved historical build results as a fresh build of this repository.
 
-## Development setup
+## Privacy principles
 
-The saved handoff records a Windows development setup using:
-
-- Microsoft OpenJDK 17
-- Android SDK Platform 36
-- Android Build Tools 36.0.0
-- Gradle 8.14.3
-- Android Gradle Plugin 8.13.0
-- Kotlin Android/Compose plugin version recorded as 2.4.21
-
-These versions are a historical project snapshot, not a promise that they are the latest compatible versions. Verify the actual project wrapper and Gradle plugin files before changing or building.
-
-When the Android source and Gradle wrapper are present, a Windows debug build is expected to use:
-
-```bat
-gradlew.bat :app:assembleDebug --no-daemon
-```
-
-No build is reproducible from this repository until the application source, Gradle configuration, wrapper, and required model assets or documented model-install process are committed.
-
-## Privacy and safety principles
-
-1. Process personal photographs locally by default.
-2. Do not add cloud image processing, analytics, advertising, accounts, or telemetry without an explicit product decision and clear disclosure.
-3. Never overwrite source photographs automatically; export separate results.
-4. Request only the Android media permissions the feature needs.
-5. Do not commit API keys, signing keys, local machine paths, personal media, or private credentials.
-6. Validate model provenance, integrity, compatibility, and redistribution terms before including model binaries.
+1. Process photographs locally on the device.
+2. Do not add cloud photo processing, accounts, analytics, advertising, or telemetry without a clear product decision and user disclosure.
+3. Never overwrite original photographs automatically.
+4. Request only the Android media permissions required by the selected feature.
+5. Do not commit signing keys, credentials, local paths, personal media, or generated debug packages.
+6. Validate every third-party library, model and asset license before redistribution.
 
 ## Project documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [UI plan](docs/UI_PLAN.md)
-- [AI model registry](docs/AI_MODEL_REGISTRY.md)
+- [UI / UX plan](docs/UI_PLAN.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
-- [Roadmap](docs/ROADMAP.md)
+- [AI model registry](docs/AI_MODEL_REGISTRY.md)
 - [Project handoff](docs/PROJECT_HANDOFF.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Repository sync notes](docs/REPOSITORY_SYNC_NOTES.md)
 - [Contributing guide](CONTRIBUTING.md)
 
 ## License
 
-A repository license has not yet been selected or added. Do not assume the project is open source under a particular license until a license file is committed by the project owner. Third-party model and dependency licenses remain separate and must be preserved.
+No project-wide open-source license has been selected or committed yet. Until the project owner chooses and adds a license, do not assume that the LUMORA application code is licensed for unrestricted reuse. Third-party licenses listed in `licenses/` apply to their respective components only.

@@ -1,74 +1,64 @@
 # LUMORA AI — AI Model Registry
 
-This registry records model provenance from the saved LUMORA handoff dated 23 November 2026. Model files and licence copies are not included in the current GitHub documentation seed. Confirm all URLs, versions, checksums, terms, and redistribution permissions before release.
+Registry values are reproduced from the local project model record and verified asset metadata. Recheck upstream availability, exact terms, and hashes before a release.
 
 ## 1. Real-ESRGAN General x4v3
 
 | Field | Recorded value |
 |---|---|
 | Model | Real-ESRGAN General x4v3 |
-| Function | Single-image 4× super-resolution |
+| Purpose | Single-image 4× super-resolution |
 | Export | Qualcomm AI Hub ONNX float export |
 | Upstream archive | https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-models/models/real_esrgan_general_x4v3/releases/v0.67.0/real_esrgan_general_x4v3-onnx-float.zip |
-| ONNX Runtime Android | 1.30.0 |
+| Runtime | ONNX Runtime Android 1.30.0 |
 | Input tensor | RGB float NCHW `[1,3,128,128]` |
 | Output tensor | RGB float NCHW `[1,3,512,512]` |
 | Archive SHA-256 | `4f3619c89eb0727ff9170b977578d160fa4d696680a0cac4c7f870b52973033b` |
 | ONNX graph SHA-256 | `ca44c913c9669c5e656d25bc900da6856e828b98422c17f31ddec69d99b331a0` |
 | External weights SHA-256 | `512d0ec9940c2e9d85d27f2952f12a0b77b7841dc22df4ce9f3ea458bc98f37f` |
-| Licence recorded in handoff | BSD-3-Clause |
-| Licence notice location in original project | `licenses/REAL_ESRGAN_LICENSE.txt` |
+| Archive model license recorded locally | BSD-3-Clause |
+| Notice in repository | `licenses/REAL_ESRGAN_LICENSE.txt` |
 | Reported backend | CPU |
-| Reported device smoke test | 128×128 RGB → 512×512 RGB; example 743 ms |
 
-### Important limitations
+The ONNX graph is committed under `app/src/main/assets/models/`. The paired external `.data` weight file is not committed; run `python tools/restore_model_assets.py` to download the versioned archive and verify the archive, graph and weights hashes before extraction.
 
-- This is a **4× model**, not a native 2× checkpoint.
-- Tiled workflow testing is documented with synthetic input. Continue testing natural photographs, tile seams, padding, orientation, memory, thermals, and large dimensions.
-- No GPU, NNAPI, NPU, or Vulkan acceleration is claimed.
-- The model asset and licence copy must be synchronized from the original project, and the exact licence/notice requirements must be rechecked before redistribution.
+The local project records an A26 CPU smoke test (128×128 RGB to 512×512 RGB; example 743 ms) and a synthetic tiled workflow (256×192 to 1024×768; six overlapping tiles; example 4,586 ms). Timings depend on device load and are not guarantees.
+
+**Limitations:** this is a 4× model, not a native 2× checkpoint. A requested 2× output is resampled from the 4× inference result. No GPU, NNAPI, NPU or Vulkan acceleration is claimed.
 
 ## 2. MediaPipe Selfie Segmenter
 
 | Field | Recorded value |
 |---|---|
 | Model | MediaPipe Selfie Segmenter float16 |
-| Function | Person/background segmentation |
-| Upstream model URL | https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite |
-| Original project asset path | `app/src/main/assets/models/selfie_segmenter.tflite` |
-| Recorded asset size | 249,537 bytes |
-| SHA-256 | `191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b` |
+| Purpose | Person/background segmentation |
+| Upstream model | https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite |
 | Runtime dependency | `com.google.mediapipe:tasks-vision:1.2.3` |
-| Licence recorded in handoff | MediaPipe licence |
-| Licence notice location in original project | `licenses/MEDIAPIPE_LICENSE.txt` |
-| Reported inference | MediaPipe ImageSegmenter IMAGE mode, CPU |
-| Reported category mapping | 0 = person; 255 = background (must be rechecked if model changes) |
+| Asset | `app/src/main/assets/models/selfie_segmenter.tflite` |
+| Asset size | 249,537 bytes |
+| SHA-256 | `191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b` |
+| Licence notice | `licenses/MEDIAPIPE_LICENSE.txt` (Apache License 2.0) |
+| Reported backend | CPU |
 
-### Important limitations
+The historical processor record reports category 0 as person and 255 as background. Recheck category interpretation if the model asset changes.
 
-- Recorded segmentation and background replacement QA used synthetic fixtures.
-- Hair, clothing edges, varied skin tones, multiple people, lighting, and complex backgrounds have not been validated in the saved handoff.
-- Current reported mask softening is basic 3×3 processing; advanced hair matting and manual masks are not established.
+**Limitations:** the saved segmentation tests primarily use synthetic fixtures. Hair, clothing edges, diverse lighting, multiple people, and complex real-photo backgrounds have not been fully validated.
 
-## 3. Model installation and repository policy
+## 3. Model handling policy
 
-- Prefer upstream model sources and explicit versioned releases.
-- Verify downloaded bytes against a trusted SHA-256 checksum.
-- Preserve upstream model licence and required notices.
-- Do not commit large binary model assets until their redistribution terms and repository size implications are checked.
-- If redistribution is not permitted or appropriate, add a documented user-approved model download/install step instead.
-- Never include unverified model files from unofficial mirrors.
-- Keep model metadata (name, version, source, checksum, licence, input/output format, runtime, backend, and validation status) with every model.
-- Do not mark a model as available merely because its name appears in the UI.
+- Download only from recorded upstream sources over HTTPS.
+- Verify checksums before writing a file to the app's asset directory.
+- Preserve relevant copyright, licence, and attribution notices.
+- Do not bundle a model unless its redistribution terms and repository size are understood.
+- Do not add unverified models or unofficial mirrors.
+- Record the execution backend accurately; do not infer GPU/NPU support from device capabilities alone.
 
-## 4. Not yet registered as available
+## 4. Not available as validated models
 
-The following product ideas are not recorded as implemented and validated models:
+The following features are product roadmap items, not validated models in this registry:
 
 - Native 2× super-resolution checkpoint
 - AI denoising
 - Face restoration
 - Object removal / inpainting
-- GIF frame processing
-
-Do not add fabricated model URLs, checksums, or licence claims for these features.
+- Frame-preserving GIF enhancement

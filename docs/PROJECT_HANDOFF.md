@@ -1,111 +1,72 @@
 # LUMORA AI — Project Handoff
 
-**Reference snapshot:** 23 November 2026  
-**Repository publication:** documentation seed; Android source not yet synchronized.
+**Reference snapshot:** 4 December 2026  
+**Project:** LUMORA AI  
+**Android application ID / namespace:** `com.lumora.galleryai`  
+**Target device:** Samsung Galaxy A26 5G (reported model SM-A266B)
 
-## Identity
+## Project goal
 
-- Product: LUMORA AI
-- GitHub repository: `godwinonuohamichael-cloud/Gallery-AI`
-- Android application ID / namespace: `com.lumora.galleryai`
-- Intended Windows project directory: `C:\Users\glory\Documents\LUMORA_GALLERY_AI_NEW`
-- Target device: Samsung Galaxy A26 5G (reported model SM-A266B)
-- Legacy project `JAX_AI_ENHANCER` is separate and must not be merged into LUMORA.
+Maintain a polished, offline-first Android photo gallery and local AI editor. The app should keep original images unchanged, process photographs on the device, and make any model download explicit and verifiable.
 
-## Handoff warning
+## Repository state
 
-This handoff is transcribed from a saved project handoff document. It is not a fresh inspection of the source tree. The PC connection was unavailable during preparation of this repository, so source files, model binaries, Gradle files, and current build outputs have not been copied or re-verified in this commit.
+The public repository includes application Kotlin source, Android tests, unit tests, Gradle configuration and wrapper, LUMORA-owned Android resources, model metadata and selected test utilities.
 
-Treat every version, path, test result, and implementation detail below as a historical project record until checked against the actual project.
+The app's working local project has a large set of imported Samsung Gallery resources. Those resource files and the reference APK have not been published because no independent permission to redistribute the complete Samsung Gallery resource pack was established. Current UI source still references some of those resource identifiers. A clean clone is therefore a source snapshot, not a fully reproducible build, until those references are replaced with LUMORA-owned resources.
 
-## Reported development environment
+See [Repository Sync Notes](REPOSITORY_SYNC_NOTES.md).
 
-- Windows host name: `Glory_Uju`
-- Microsoft OpenJDK 17.0.21.102
-- Android SDK Platform 36 rev 2
-- Build Tools 36.0.0
-- Platform Tools 37.0.1
-- Gradle 8.14.3
-- Android Gradle Plugin 8.13.0
-- Kotlin Android/Compose plugin recorded as 2.4.21
-- compileSdk 36; targetSdk 36; minSdk 29
-- Target ABI: arm64-v8a
+## Reported implementation
 
-Recorded SDK path (shared from the separate legacy project's tools folder):
-`C:\Users\glory\Documents\JAX_AI_ENHANCER\.tools\android-sdk`
+- Native Kotlin and Jetpack Compose app.
+- MediaStore-backed Photos gallery, permission-aware access, Android Photo Picker import, and album grouping.
+- Full-screen photo viewer with pinch zoom, pan, sharing, thumbnail filmstrip navigation, current-photo position, and favourites.
+- DataStore-backed Theme Studio with eight presets, light/dark appearance, accent controls, glass treatment options and reduced-motion preference.
+- AI Studio and Model Manager for local model state.
+- Real-ESRGAN General x4v3 through ONNX Runtime Android; tiled CPU inference, progress/cancellation, before/after comparison and separate JPEG export.
+- MediaPipe Selfie Segmenter for local person isolation; transparent cutout preview/PNG output and solid/photo background composition.
+- Standard and Low-memory processing budgets.
+- Source photos are preserved; outputs are exported separately.
 
-Recorded JDK path:
-`C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot`
+These points are recorded implementation claims from the local project handoff and status docs. They are not a fresh test run of the public checkout.
 
-Historical Windows build command:
+## Recorded test and build evidence
 
-```bat
-cd /d "C:\Users\glory\Documents\LUMORA_GALLERY_AI_NEW"
-set "JAVA_HOME=C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot"
-set "ANDROID_HOME=C:\Users\glory\Documents\JAX_AI_ENHANCER\.tools\android-sdk"
-set "ANDROID_SDK_ROOT=C:\Users\glory\Documents\JAX_AI_ENHANCER\.tools\android-sdk"
-gradlew.bat :app:assembleDebug --no-daemon
-```
+The local project documentation records:
+- A JVM test suite with 51 tests passing (0 skipped, 0 failures, 0 errors) in a documented run.
+- Connected Android tests for incoming image-share intents and MediaPipe segmentation on a Galaxy A26, including synthetic-fixture runs.
+- A successful debug build and device installation in the November 2026 development history.
 
-These paths are machine-specific and should not be copied into build scripts.
+The exact tests were not rerun as part of the GitHub source synchronization. Test timings and synthetic test outputs must not be presented as real-photo quality measurements.
 
-## Reported implemented features
+## Technical environment snapshot
 
-The 23 November handoff reports:
+The local development notes record JDK 17, Android SDK Platform 36, Gradle 8.14.3, Android Gradle Plugin 8.13.0, and Kotlin Android/Compose plugin 2.4.21. These are historical project settings; check the committed Gradle files rather than assuming they are the newest compatible versions.
 
-- Native Jetpack Compose gallery using MediaStore, permission-aware access, Android Photo Picker import, and album grouping.
-- Full-screen photo viewer with pinch zoom, pan, and sharing.
-- DataStore-backed Theme Studio with eight presets, dark/light appearance, accent and glass controls, and reduced-motion preference.
-- AI Studio with model status checks.
-- Tiled Real-ESRGAN General x4v3 enhancement, progress, cancellation, before/after slider, and separate JPEG export under `Pictures/LUMORA`.
-- Person background isolation using MediaPipe Selfie Segmenter, transparent cutout preview/PNG export, six solid background colours, custom photo backgrounds, and JPEG export.
-- Photo-background zoom and position controls.
-- Export design that keeps source photographs unchanged.
+Do not include machine-specific SDK paths, personal device serials, LAN endpoints, signing credentials, or local environment configuration in public documentation.
 
-Do not infer that other tools from the original product vision are implemented.
+## Models
 
-## Reported test evidence
+See [AI Model Registry](AI_MODEL_REGISTRY.md) for sources, hashes, runtime and licence notes. The Real-ESRGAN graph and MediaPipe TFLite model are in the repository. The paired Real-ESRGAN external weights file is restored from the versioned Qualcomm AI Hub archive by `python tools/restore_model_assets.py`.
 
-- Nine JVM tests in `ImageExportRepositoryTest.kt`: reported passing with zero failures/errors.
-- One connected Android processor test in `PersonSegmentationProcessorInstrumentedTest.kt`: reported passing on Samsung SM-A266B.
-- Real-ESRGAN CPU smoke test: 128×128 RGB input to 512×512 RGB output; recorded example 743 ms.
-- Synthetic tiled workflow: 256×192 to 1024×768; six overlapping tiles; recorded example 4,586 ms.
-- Synthetic person segmentation fixtures were used for the documented segmentation tests and exports.
-- Real-photo segmentation quality was explicitly not validated.
-- CPU inference only is reported. Do not claim GPU, NNAPI, NPU, or Vulkan acceleration.
+The recorded Real-ESRGAN backend is CPU. Do not claim GPU, NNAPI, NPU or Vulkan acceleration.
 
-The timings depend on device load and are examples from the historical handoff, not guaranteed benchmarks.
+## Known limitations and next work
 
-## Model records
+1. Replace all live Samsung-derived `sgr_*` resource dependencies with original LUMORA resources and layouts.
+2. Restore external Real-ESRGAN weights and validate a clean build from a fresh checkout.
+3. Validate segmentation quality using appropriately sourced real photographs; the historical processor checks mainly use synthetic images.
+4. Add stronger memory-pressure/OOM handling and repeat large-image, EXIF-orientation, format and cancellation tests.
+5. Recheck photo-background preview geometry against saved JPEG output on portrait and landscape images.
+6. Complete UI, accessibility, large-font, landscape and back-navigation QA.
+7. Evaluate 2× checkpoint, denoising, face restoration, object removal and GIF enhancement individually; do not show them as completed until tested.
+8. Review third-party licences and add a project-wide licence only after the owner selects one.
 
-See [AI Model Registry](AI_MODEL_REGISTRY.md). The saved handoff records Real-ESRGAN General x4v3 and MediaPipe Selfie Segmenter, their upstream locations, checksums, runtime versions, and license-notice locations. The actual model assets and licence files are not in this documentation-only repository seed yet.
+## Working rules
 
-## Important known limitations
-
-- Hair, clothing edges, diverse lighting, multiple people, and complex backgrounds need real-photo segmentation validation.
-- Segmentation has basic 3×3 mask softening; advanced manual masks and hair matting are not reported as implemented.
-- Native 2× checkpoint, denoising, face restoration, and object removal are unimplemented or unvalidated.
-- Memory-pressure/OOM handling needs more work.
-- Real-ESRGAN tile seams, edge padding, orientation, thermal behaviour, and near-limit images need continued testing.
-- Production signing, full UI regression, privacy policy, and store packaging remain unfinished.
-- The last reported aspect-ratio layout adjustment was built and installed, but some slider traversal checks were still outstanding.
-
-## Next steps for the next developer
-
-1. Restore access to the Windows development PC.
-2. Inspect `LUMORA_GALLERY_AI_NEW` and confirm that it is the active source of truth.
-3. Compare this handoff with the actual files; correct any stale details.
-4. Synchronize the real Android source tree into this repository, excluding local build outputs, secrets, signing material, caches, personal photos, and machine-specific configuration.
-5. Include the Gradle wrapper and project configuration needed for reproducible builds.
-6. Bring over relevant tests and safe test fixtures.
-7. Verify upstream model licences and redistribute model binaries only when permitted; otherwise provide documented download/install steps.
-8. Build and test on a real Galaxy A26 5G.
-9. Update [Implementation Status](IMPLEMENTATION_STATUS.md) and the model registry with current evidence.
-
-## Rules for future updates
-
-- Distinguish implemented, built, installed, runtime-tested, and planned work.
-- Do not turn synthetic test results into claims about real-photo quality.
-- Do not claim hardware acceleration unless measured and verified.
-- Keep source photos unchanged and export to separate files.
-- Do not add cloud photo processing, analytics, ads, accounts, or telemetry without an explicit product decision and disclosure.
+- Inspect existing source before modifying it.
+- Distinguish implemented, built, installed, and runtime-tested states.
+- Do not claim results from synthetic fixtures as real-photo performance.
+- Keep image processing local and source photographs unchanged.
+- Keep secrets, local config, personal media, Samsung reference materials, and build outputs out of the public repository.

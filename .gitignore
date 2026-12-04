@@ -1,10 +1,15 @@
 # Gradle and Android build output
 .gradle/
+.kotlin/
 **/build/
 local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Generated model weight asset restored from upstream archive
+app/src/main/assets/models/real_esrgan_general_x4v3.data
+app/src/main/assets/models/*.partial
 
 # Android Studio / IntelliJ
 .idea/
@@ -34,3 +39,8 @@ desktop.ini
 *.log
 *.tmp
 *.bak
+
+# Never add the original Samsung Gallery dump/reference APK or copied resource bundle
+reference/samsung-gallery/
+app/src/main/assets/sgr_samsung_gallery/
+app/src/main/res/**/sgr_*
