@@ -5,12 +5,17 @@ This roadmap prioritizes a reliable Android application over a long list of inco
 ## Phase 0 — Repository and source synchronization
 
 - [x] Create project README and documentation structure.
-- [x] Record historical project handoff and limitations.
-- [ ] Restore access to the LUMORA Windows project directory.
-- [ ] Synchronize actual Android source and Gradle wrapper.
-- [ ] Add tests and safe test fixtures.
-- [ ] Add CI build and test workflow after source is present.
-- [ ] Review repository licence and third-party notices.
+- [x] Record the project handoff, architecture, model provenance, implementation status, and known limitations.
+- [x] Restore access to the LUMORA Windows project directory.
+- [x] Synchronize the LUMORA Kotlin application source, Android manifest, LUMORA-owned resources, Gradle configuration, and Gradle wrapper to GitHub.
+- [x] Add the available unit tests, connected Android tests, and synthetic validation utilities.
+- [x] Record the model-asset restoration procedure and integrity checks.
+- [x] Exclude local machine configuration, generated build output, personal media, the Samsung reference APK, and the unlicensed Samsung resource bundle.
+- [ ] Make a clean public checkout independently buildable without redistributing Samsung-owned resources. This is the current repository blocker; see [Repository Sync Notes](REPOSITORY_SYNC_NOTES.md).
+- [ ] Add CI after the clean public checkout can build without the excluded Samsung resources.
+- [ ] Complete third-party license review and have the project owner choose a project-wide license.
+
+**Snapshot:** The source synchronization was committed to the main branch on 4 December 2026. The public tree contains application source, unit tests, connected Android tests, Gradle project files, model metadata/assets, selected validation utilities, and project documentation. The repository is an honest development snapshot, not yet a clean-build-ready release.
 
 ## Phase 1 — Core gallery reliability
 
