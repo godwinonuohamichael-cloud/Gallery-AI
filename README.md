@@ -56,6 +56,10 @@ Versions are pinned in the Gradle files. Review compatibility before upgrading.
 
 ## Build status and setup
 
+**Fresh local verification — 4 December 2026:** The full Windows development project was rebuilt with `gradlew.bat clean :app:testDebugUnitTest :app:assembleDebug --no-daemon`. The build succeeded and all 51 unit tests passed (0 skipped, failures, or errors); a new debug APK was generated locally.
+
+This verification used the full local workspace, including Samsung-derived resources that are intentionally excluded from this public repository. It is **not** a successful clean build of a fresh GitHub clone. Replacing those remaining references with original LUMORA resources is still required before the public checkout becomes independently buildable.
+
 The historical Windows project used JDK 17, Android SDK Platform 36, Gradle 8.14.3, and Android Gradle Plugin 8.13.0.
 
 After the Samsung-derived resource references have been replaced with LUMORA-owned equivalents, and after restoring the Real-ESRGAN external weights, build with:
