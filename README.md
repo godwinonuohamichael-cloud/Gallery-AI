@@ -81,7 +81,12 @@ The current public checkout is not expected to build until that resource migrati
 
 ## Project documentation
 
+- [Master development requirements](docs/MASTER_DEVELOPMENT_PROMPT.md)
+- [Master prompt completion matrix](docs/MASTER_PROMPT_COMPLETION_MATRIX.md) — historical checklist; use Implementation Status for current state
+- [Next session start here](docs/NEXT_SESSION_START_HERE.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Galaxy A26 performance notes](docs/PERFORMANCE_A26.md)
+- [Hybrid UI integration plan](docs/FIGMA_HYBRID_DESIGN_INTEGRATION_PLAN.md) — historical design research; recheck external-kit terms
 - [UI / UX plan](docs/UI_PLAN.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [AI model registry](docs/AI_MODEL_REGISTRY.md)
