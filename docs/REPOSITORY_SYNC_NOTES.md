@@ -1,57 +1,41 @@
 # Repository Sync Notes
 
-**Source snapshot checked:** 4 December 2026  
-**Source project:** LUMORA AI Android project from the user's Windows development environment  
-**Repository branch:** `main`
+## Current repository state
 
-## What was synchronized
+The public repository contains the LUMORA-native Kotlin/Jetpack Compose application, resources, tests, Gradle configuration/wrapper, model metadata, third-party notices and development documentation.
 
-- Kotlin application source under `app/src/main/java/`, including LUMORA UI/data/AI classes and LUMORA-written compatibility adapter classes.
-- `AndroidManifest.xml` and the five LUMORA-owned Android resource files.
-- Unit tests under `app/src/test/`.
-- Connected Android tests under `app/src/androidTest/`.
-- Gradle build files, wrapper scripts, wrapper properties, and the Gradle wrapper JAR.
-- Real-ESRGAN ONNX graph, MediaPipe TFLite model, and relevant third-party license notices.
-- Selected Java synthetic-fixture generators and image-output verification utilities.
-- Documentation covering architecture, UI, implementation state, AI model provenance, roadmap, and project handoff.
+The current UI uses LUMORA-owned components and resources. The repository excludes generated build output, local machine configuration, personal media and signing material.
 
-## Deliberately excluded
+## Model assets
 
-The original project contains a substantial Samsung Gallery resource import:
+The ONNX graph and MediaPipe TFLite model are committed. The Real-ESRGAN external `.data` weights file is restored from a versioned upstream archive:
 
-- Approximately 4,487 Android resource files with the `sgr_` namespace.
-- Samsung Gallery assets under `app/src/main/assets/sgr_samsung_gallery/`.
-- The original Samsung Gallery reference APK and decoded analysis tree under `reference/samsung-gallery/`.
-- Device captures and Samsung-reference screenshots in the local documentation folder.
+```powershell
+python tools/restore_model_assets.py
+```
 
-The local migration notes describe these files as copied from a decoded Samsung Gallery APK and used by live LUMORA layouts, selectors, palettes, animations, and dimensions. The bundled Samsung NOTICE file lists licenses for certain open-source components; it does not, by itself, establish that the entire Samsung Gallery resource pack or APK is licensed for public redistribution. They were therefore not committed.
+The script verifies archive and extracted hashes before writing model assets. See [AI Model Registry](AI_MODEL_REGISTRY.md).
 
-LUMORA-written compatibility view classes that adapt Samsung XML class names are included as code. They are not the Samsung Gallery application implementation.
+## Local verification
 
-## Build limitation
+On 4 December 2026 the local Windows project completed `:app:testDebugUnitTest` and `:app:assembleDebug` successfully. Eight test reports total 51 passed, with zero failures, errors or skipped tests.
 
-Several current Kotlin/XML UI integrations refer to the omitted `sgr_*` resource IDs and Samsung-derived layouts. Therefore:
+The debug APK was installed over the existing app on the target handset. Pictures, Albums, album detail, Studio, Quick Access, viewer, Settings and Theme Studio were smoke-tested. A full button-by-button and processing regression remains open.
 
-- The source snapshot is useful for review and ongoing development.
-- The repository is not yet a clean, independently buildable Android checkout.
-- Do not remove the ignore/exclusion safeguards or upload the Samsung resource pack to make CI green.
-- The next engineering task is to replace each live Samsung-derived resource dependency with an original LUMORA layout, drawable, dimension, animation, or Compose component, then run a clean build and device QA.
+## Fresh checkout
 
-## External model data
+A separate clean-clone build has not yet been recorded. After cloning, restore the external weights and run:
 
-The Real-ESRGAN ONNX graph and MediaPipe TFLite model are included. The paired Real-ESRGAN external weight data file is omitted from Git because the Desktop Commander transfer limit truncated the binary payload. Run `python tools/restore_model_assets.py` to download the upstream versioned archive and verify the archive, graph, and weights hashes before extracting the expected files.
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon
+```
 
-## Files excluded for privacy and repository hygiene
+Record the result and missing prerequisites before calling the checkout reproducible.
 
-- `local.properties`, local Android SDK paths, signing files, credentials, and environment secrets.
-- `.gradle/`, `.kotlin/`, all `build/` folders, generated APK/AAB files, logs, and temporary files.
-- Personal media, phone screenshots, UI dumps, and any screenshots that include device photos or private information.
-- The local phone MCP endpoint, ADB serial, and Windows machine-specific configuration.
+## Repository exclusions
 
-## Required follow-up
+Keep local SDK paths, signing files, credentials, Gradle caches, build directories, debug APK/AAB outputs, personal photographs, private screenshots, device serials, private IP addresses and unverified model assets out of the repository.
 
-1. Replace remaining Samsung resource references with original LUMORA equivalents.
-2. Restore Real-ESRGAN external weights using the verified script.
-3. Run `gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon` from a clean checkout.
-4. Install and test on the Galaxy A26 5G; record exact test dates and separate synthetic-fixture checks from real-photo quality.
-5. Review all third-party licenses and choose a project-wide license before describing the repository as open source.
+## Release discipline
+
+Keep implementation, build, install, device smoke-test and complete QA claims separate. Record only measured device benchmarks. Do not describe synthetic test fixtures as real-photo quality evidence.

@@ -67,6 +67,9 @@ import com.lumora.galleryai.ui.components.LumoraBackHeader
 import com.lumora.galleryai.ui.components.LumoraGlassPanel
 import com.lumora.galleryai.ui.components.LumoraGlassButton
 import com.lumora.galleryai.ui.components.LumoraGlassChip
+import com.lumora.galleryai.ui.components.LumoraGlassSlider
+import com.lumora.galleryai.ui.components.LumoraGlassSwitch
+import com.lumora.galleryai.ui.components.LumoraGlassProgress
 import com.lumora.galleryai.ui.components.LumoraEmptyState
 import com.lumora.galleryai.ui.components.LumoraPageHeader
 import com.lumora.galleryai.ui.components.LumoraSectionHeader
@@ -86,124 +89,302 @@ fun AiStudioScreen(
     onOpenModelManager: () -> Unit
 ) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(17.dp)
+        Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         LumoraPageHeader(
-            eyebrow = "LUMORA STUDIO",
-            title = "Your creative studio",
-            subtitle = "Thoughtful tools. On-device processing. Your originals stay untouched."
+            eyebrow = "LUMORA / CREATIVE WORKSPACE",
+            title = "AI Studio",
+            subtitle = "A focused workspace for restoring and creating."
         )
 
-        StudioLaunchCard(
+        // The hero is the only large live-refraction panel on this page.
+        LumoraGlassPanel(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 30,
+            blurRadius = 28
+        ) {
+            Box(
+                Modifier.fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.17f),
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.10f),
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                            )
+                        )
+                    )
+                    .padding(19.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            "YOUR CREATIVE SPACE",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        LumoraStatusPill("PRIVATE · ON DEVICE", LumoraStatusTone.Ready)
+                    }
+                    Text(
+                        "Make more of\nevery moment.",
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = MaterialTheme.typography.headlineLarge.lineHeight
+                    )
+                    Text(
+                        "Restore detail, lift a subject from its background and keep every original photo safe.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        LumoraGlassButton(
+                            text = "Enhance",
+                            icon = Icons.Outlined.AutoAwesome,
+                            onClick = onChoosePhoto,
+                            modifier = Modifier.weight(1f),
+                            filled = true
+                        )
+                        LumoraGlassButton(
+                            text = "Cutout",
+                            icon = Icons.Outlined.ImageSearch,
+                            onClick = onOpenBackgroundIsolation,
+                            modifier = Modifier.weight(1f),
+                            filled = false
+                        )
+                    }
+                }
+            }
+        }
+
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            listOf(
+                "02" to "Creative tools",
+                "100%" to "On-device",
+                "Originals" to "Kept safe"
+            ).forEach { (value, label) ->
+                LumoraGlassPanel(
+                    modifier = Modifier.weight(1f),
+                    cornerRadius = 19
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 13.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            value,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+
+        LumoraSectionHeader("Choose your tool", "2 available")
+        StudioToolCard(
             icon = Icons.Outlined.PhotoSizeSelectLarge,
+            eyebrow = "IMAGE RESTORATION",
             title = "Enhance photos",
-            detail = "Real-ESRGAN · genuine local 4× super-resolution",
-            action = "Open enhancer",
-            status = if (modelReady) "Ready" else if (modelChecking) "Testing" else "Check model",
+            detail = "Use Real-ESRGAN super-resolution to recover detail and create a larger copy.",
+            status = when {
+                modelChecking -> "CHECKING"
+                modelReady -> "READY"
+                else -> "NEEDS CHECK"
+            },
+            statusTone = when {
+                modelChecking -> LumoraStatusTone.Working
+                modelReady -> LumoraStatusTone.Ready
+                else -> LumoraStatusTone.Caution
+            },
+            action = "Choose a photo",
             onClick = onChoosePhoto
         )
-        StudioLaunchCard(
+        StudioToolCard(
             icon = Icons.Outlined.ImageSearch,
+            eyebrow = "SUBJECT ISOLATION",
             title = "Remove background",
-            detail = "Isolate a person and export a transparent PNG or replacement-background JPEG",
-            action = "Open background tool",
-            status = if (segmentationReady) "Ready" else if (modelChecking) "Testing" else "Check model",
+            detail = "Create a clean person cutout, then export a transparent PNG or place a new backdrop.",
+            status = when {
+                modelChecking -> "CHECKING"
+                segmentationReady -> "READY"
+                else -> "NEEDS CHECK"
+            },
+            statusTone = when {
+                modelChecking -> LumoraStatusTone.Working
+                segmentationReady -> LumoraStatusTone.Ready
+                else -> LumoraStatusTone.Caution
+            },
+            action = "Open cutout studio",
             onClick = onOpenBackgroundIsolation
         )
 
-        LumoraSectionHeader("On-device model health", "Local engines")
-        LumoraGlassPanel(modifier = Modifier.fillMaxWidth(), cornerRadius = 26) {
-            Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        LumoraSectionHeader("AI engine", if (modelReady && segmentationReady) "All checks passed" else "Device readiness")
+        LumoraGlassPanel(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 24
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ToolIconTile(Icons.Outlined.PhotoSizeSelectLarge)
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text("Photo enhancement", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text("Real-ESRGAN General x4v3 · 4×", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ToolIconTile(Icons.Outlined.Memory)
+                    Column(
+                        Modifier.weight(1f).padding(start = 11.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text("Real-ESRGAN · XNNPACK", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            if (modelChecking) "Running local validation…" else if (modelReady) "Ready for photo enhancement" else "Model check needed",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
                     }
                     LumoraStatusPill(
-                        label = when {
-                            modelChecking -> "Testing"
-                            modelReady -> "Validated"
-                            else -> "Not ready"
-                        },
-                        tone = when {
-                            modelChecking -> LumoraStatusTone.Working
-                            modelReady -> LumoraStatusTone.Ready
-                            else -> LumoraStatusTone.Caution
-                        }
+                        if (modelChecking) "Testing" else if (modelReady) "Ready" else "Pending",
+                        if (modelChecking) LumoraStatusTone.Working else if (modelReady) LumoraStatusTone.Ready else LumoraStatusTone.Caution
                     )
                 }
                 Text(
-                    when {
-                        modelChecking -> "Preparing the verified model and running its on-device inference check."
-                        modelReady -> modelStatus
-                        else -> "The model needs a successful device test before enhancement can be used. $modelStatus"
-                    },
+                    if (modelChecking) "Checking the installed model…" else modelStatus,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    segmentationStatus,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     LumoraGlassButton(
-                        text = if (modelChecking) "Testing…" else "Run model test",
+                        text = if (modelChecking) "Checking…" else "Run diagnostics",
+                        icon = Icons.Outlined.AutoAwesome,
                         onClick = onRecheck,
                         enabled = !modelChecking,
+                        modifier = Modifier.weight(1f),
                         filled = false
+                    )
+                    LumoraGlassButton(
+                        text = "Manage models",
+                        icon = Icons.Outlined.Memory,
+                        onClick = onOpenModelManager,
+                        modifier = Modifier.weight(1f),
+                        filled = true
                     )
                 }
             }
         }
 
-        LumoraSectionHeader("Model library", "On-device status")
-        LumoraGlassButton(
-            text = "Open Model Manager",
-            onClick = onOpenModelManager,
+        LumoraGlassPanel(
             modifier = Modifier.fillMaxWidth(),
-            filled = false
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            ModelFeatureRow(
-                icon = Icons.Outlined.ImageSearch,
-                title = "Background isolation",
-                detail = segmentationStatus,
-                status = when {
-                    modelChecking -> "Testing"
-                    segmentationReady -> "Validated"
-                    else -> "Not ready"
-                },
-                tone = when {
-                    modelChecking -> LumoraStatusTone.Working
-                    segmentationReady -> LumoraStatusTone.Ready
-                    else -> LumoraStatusTone.Caution
+            cornerRadius = 20
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Icon(
+                    Icons.Outlined.Security,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(22.dp)
+                )
+                Text(
+                    "Your originals are never overwritten. Enhancement and cutout processing stay on this device.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun StudioToolCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    eyebrow: String,
+    title: String,
+    detail: String,
+    status: String,
+    statusTone: LumoraStatusTone,
+    action: String,
+    onClick: () -> Unit
+) {
+    LumoraGlassPanel(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 25,
+        blurRadius = 20
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ToolIconTile(icon)
+                Column(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    Text(
+                        eyebrow,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
                 }
+                LumoraStatusPill(status, statusTone)
+            }
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2
             )
-            ModelFeatureRow(
-                Icons.Outlined.AutoAwesome,
-                "AI denoising",
-                "NAFNet candidate · model and redistribution terms are still being reviewed",
-                "Under review",
-                LumoraStatusTone.Quiet
-            )
-            ModelFeatureRow(
-                Icons.Outlined.Face,
-                "Face restoration",
-                "Pretrained-weight terms must be confirmed before installation",
-                "Not installed",
-                LumoraStatusTone.Quiet
-            )
-            ModelFeatureRow(
-                Icons.Outlined.Memory,
-                "Object removal",
-                "Local inpainting model · compatibility and licence review pending",
-                "Not installed",
-                LumoraStatusTone.Quiet
+            LumoraGlassButton(
+                text = action,
+                onClick = onClick,
+                modifier = Modifier.fillMaxWidth(),
+                filled = true
             )
         }
-        Text(
-            "A model validation check confirms that the bundled model can load and run its test input. It does not guarantee results for every photograph.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
@@ -477,13 +658,13 @@ fun EditorScreen(
                             )
                         }
                         Text("Brightness · ${(brightness * 100).toInt()}", style = MaterialTheme.typography.labelLarge)
-                        Slider(value = brightness, onValueChange = { brightness = it }, valueRange = -0.25f..0.25f, enabled = !isSavingAdjustedCopy)
+                        LumoraGlassSlider(value = brightness, onValueChange = { brightness = it }, valueRange = -0.25f..0.25f, enabled = !isSavingAdjustedCopy)
                         Text("Contrast · ${"%.2f".format(contrast)}×", style = MaterialTheme.typography.labelLarge)
-                        Slider(value = contrast, onValueChange = { contrast = it }, valueRange = 0.5f..1.5f, enabled = !isSavingAdjustedCopy)
+                        LumoraGlassSlider(value = contrast, onValueChange = { contrast = it }, valueRange = 0.5f..1.5f, enabled = !isSavingAdjustedCopy)
                         Text("Saturation · ${"%.2f".format(saturation)}×", style = MaterialTheme.typography.labelLarge)
-                        Slider(value = saturation, onValueChange = { saturation = it }, valueRange = 0f..2f, enabled = !isSavingAdjustedCopy)
+                        LumoraGlassSlider(value = saturation, onValueChange = { saturation = it }, valueRange = 0f..2f, enabled = !isSavingAdjustedCopy)
                         Text("Warmth · ${(warmth * 100).toInt()}", style = MaterialTheme.typography.labelLarge)
-                        Slider(value = warmth, onValueChange = { warmth = it }, valueRange = -0.5f..0.5f, enabled = !isSavingAdjustedCopy)
+                        LumoraGlassSlider(value = warmth, onValueChange = { warmth = it }, valueRange = -0.5f..0.5f, enabled = !isSavingAdjustedCopy)
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -522,7 +703,7 @@ fun EditorScreen(
                     Text("Enhanced", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text("Original", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Slider(
+                LumoraGlassSlider(
                     value = compareFraction.floatValue,
                     onValueChange = { compareFraction.floatValue = it },
                     valueRange = 0f..1f
@@ -555,9 +736,9 @@ fun EditorScreen(
             }
 
             if (isProcessing) {
-                LinearProgressIndicator(
-                    progress = { progress.coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(99.dp))
+                LumoraGlassProgress(
+                    progress = progress,
+                    modifier = Modifier.fillMaxWidth().height(6.dp)
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Processing ${(progress * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
@@ -678,7 +859,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Switch(
+                LumoraGlassSwitch(
                     checked = lowMemoryMode,
                     onCheckedChange = onLowMemoryModeChange
                 )
@@ -719,10 +900,28 @@ private fun SettingsActionCard(
         ) {
             ToolIconTile(icon)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, fontWeight = FontWeight.SemiBold)
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    title,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
             }
-            LumoraGlassButton(text = action, onClick = onClick, filled = false)
+            LumoraGlassButton(
+                text = action,
+                onClick = onClick,
+                modifier = Modifier.width(116.dp),
+                filled = false
+            )
         }
     }
 }
+
+[executed on device: Glory_Uju (c6f6f27d-73fa-4090-a1c6-56ac283418b3)]

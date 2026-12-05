@@ -31,7 +31,8 @@ data class UpscaleOutput(
     val outputWidth: Int,
     val outputHeight: Int,
     val tileCount: Int,
-    val elapsedMillis: Long
+    val elapsedMillis: Long,
+    val backend: String
 )
 
 /**
@@ -53,7 +54,7 @@ object OnnxImageUpscaler {
         imageUri: Uri,
         outputScale: Int = 4,
         maxInputPixels: Long = ProcessingMemoryBudget.STANDARD_MAX_INPUT_PIXELS,
-        onProgress: (completed: Int, total: Int) -> Unit
+        onProgress: suspend (completed: Int, total: Int) -> Unit
     ): UpscaleOutput = withContext(Dispatchers.IO) {
         require(outputScale == 2 || outputScale == 4) { "Output scale must be 2× or 4×" }
         require(maxInputPixels in setOf(
@@ -85,14 +86,9 @@ object OnnxImageUpscaler {
             val yStarts = tileStarts(src.height)
             val totalTiles = xStarts.size * yStarts.size
             val environment = OrtEnvironment.getEnvironment()
-            val options = OrtSession.SessionOptions()
-            options.setIntraOpNumThreads(2)
-            options.setInterOpNumThreads(1)
-            session = try {
-                environment.createSession(installed.modelFile.absolutePath, options)
-            } finally {
-                options.close()
-            }
+            val runtime = OnnxRuntimeSessionFactory.create(installed.modelFile.absolutePath)
+            session = runtime.session
+            val backendName = runtime.backend
 
             val inputName = session.inputNames.firstOrNull()
                 ?: error("The installed AI model does not declare an input")
@@ -105,6 +101,10 @@ object OnnxImageUpscaler {
             }
 
             val tilePixels = IntArray(TILE * TILE)
+            // Reuse one direct input tensor buffer across tiles to avoid per-tile allocation/GC.
+            val inputBuffer = ByteBuffer.allocateDirect(
+                3 * TILE * TILE * Float.SIZE_BYTES
+            ).order(ByteOrder.nativeOrder()).asFloatBuffer()
             var completed = 0
 
             for (yIndex in yStarts.indices) {
@@ -120,7 +120,7 @@ object OnnxImageUpscaler {
                     val cropRight = cropAfter(src.width, xStarts, xIndex)
 
                     readPaddedTile(src, left, top, tilePixels)
-                    val inputBuffer = createNchwInput(tilePixels)
+                    fillNchwInput(tilePixels, inputBuffer)
 
                     OnnxTensor.createTensor(environment, inputBuffer, modelInputShape).use { input ->
                         session.run(mapOf(inputName to input)).use { result ->
@@ -168,9 +168,9 @@ object OnnxImageUpscaler {
                     }
 
                     completed++
-                    withContext(Dispatchers.Main) {
-                        onProgress(completed, totalTiles)
-                    }
+                    // Progress is persisted by WorkManager from the worker dispatcher.
+                    // Avoid hopping to the UI thread once per inference tile.
+                    onProgress(completed, totalTiles)
                 }
             }
 
@@ -181,7 +181,8 @@ object OnnxImageUpscaler {
                 outputWidth = outputWidth,
                 outputHeight = outputHeight,
                 tileCount = totalTiles,
-                elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000L
+                elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000L,
+                backend = backendName
             ).also {
                 destination = null
             }
@@ -245,23 +246,20 @@ object OnnxImageUpscaler {
         }
     }
 
-    private fun createNchwInput(argb: IntArray) = ByteBuffer
-        .allocateDirect(OUTPUT_ELEMENTS / 4)
-        .order(ByteOrder.nativeOrder())
-        .asFloatBuffer()
-        .apply {
-            for (channel in 0 until 3) {
-                for (pixel in argb) {
-                    val value = when (channel) {
-                        0 -> Color.red(pixel)
-                        1 -> Color.green(pixel)
-                        else -> Color.blue(pixel)
-                    }
-                    put(value / 255f)
+    private fun fillNchwInput(argb: IntArray, buffer: java.nio.FloatBuffer) {
+        buffer.clear()
+        for (channel in 0 until 3) {
+            for (pixel in argb) {
+                val value = when (channel) {
+                    0 -> Color.red(pixel)
+                    1 -> Color.green(pixel)
+                    else -> Color.blue(pixel)
                 }
+                buffer.put(value / 255f)
             }
-            rewind()
         }
+        buffer.rewind()
+    }
 
     private fun convertOutputToArgb(values: java.nio.FloatBuffer): IntArray {
         val plane = MODEL_OUTPUT * MODEL_OUTPUT
@@ -275,3 +273,5 @@ object OnnxImageUpscaler {
         return pixels
     }
 }
+
+[executed on device: Glory_Uju (c6f6f27d-73fa-4090-a1c6-56ac283418b3)]

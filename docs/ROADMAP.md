@@ -1,70 +1,63 @@
 # LUMORA AI — Roadmap
 
-This roadmap prioritizes a reliable Android application over a long list of incomplete tools. Items are planning targets, not promises or completed features.
+## Core gallery
 
-## Phase 0 — Repository and source synchronization
+- [x] Native Kotlin / Jetpack Compose application.
+- [x] MediaStore Pictures grid and date grouping.
+- [x] Album list, covers, counts and album detail browsing.
+- [x] Viewer with zoom, pan, filmstrip, share, favourites and details.
+- [ ] Full interaction audit for every gallery, viewer and overflow action.
+- [ ] Complete accessibility and large-font review.
 
-- [x] Create project README and documentation structure.
-- [x] Record the project handoff, architecture, model provenance, implementation status, and known limitations.
-- [x] Restore access to the LUMORA Windows project directory.
-- [x] Synchronize the LUMORA Kotlin application source, Android manifest, LUMORA-owned resources, Gradle configuration, and Gradle wrapper to GitHub.
-- [x] Add the available unit tests, connected Android tests, and synthetic validation utilities.
-- [x] Record the model-asset restoration procedure and integrity checks.
-- [x] Exclude local machine configuration, generated build output, personal media, the Samsung reference APK, and the unlicensed Samsung resource bundle.
-- [ ] Make a clean public checkout independently buildable without redistributing Samsung-owned resources. This is the current repository blocker; see [Repository Sync Notes](REPOSITORY_SYNC_NOTES.md).
-- [ ] Add CI after the clean public checkout can build without the excluded Samsung resources.
-- [ ] Complete third-party license review and have the project owner choose a project-wide license.
+## Liquid-glass experience
 
-**Snapshot:** The source synchronization was committed to the main branch on 4 December 2026. The public tree contains application source, unit tests, connected Android tests, Gradle project files, model metadata/assets, selected validation utilities, and project documentation. The repository is an honest development snapshot, not yet a clean-build-ready release.
+- [x] LUMORA-owned palette and shared glass primitives.
+- [x] Frosted panels, glass buttons, icon controls and selection chips.
+- [x] Floating navigation with animated selected capsule.
+- [x] Distinct AI Studio destination.
+- [x] Theme Studio under Settings.
+- [x] Quick Access reduced to Favourites and Settings.
+- [x] One-line Favorite action in the viewer.
+- [x] LUMORA launcher foreground icon.
+- [ ] Test 120 Hz motion during sustained scrolling and transitions.
+- [ ] Complete font scaling, contrast, reduced-motion and landscape QA.
 
-## Phase 1 — Core gallery reliability
+## AI processing
 
-- [ ] Rebuild from a clean repository checkout.
-- [ ] Validate MediaStore permissions and Photo Picker flows.
-- [ ] Validate album grouping, viewer, zoom, pan, and sharing.
-- [ ] Test image orientation and supported formats.
-- [ ] Add UI regression coverage.
+- [x] Real-ESRGAN General x4v3 local CPU/XNNPACK inference.
+- [x] Tiled enhancement and progress reporting.
+- [x] Foreground WorkManager integration with ongoing notification.
+- [x] MediaPipe person segmentation.
+- [x] Separate-copy export and original-photo preservation.
+- [ ] Verify background completion/notifications end-to-end.
+- [ ] Benchmark enhancement latency on repeatable real photos.
+- [ ] Strengthen OOM, cancellation, EXIF and thermal tests.
+- [ ] Expand real-photo segmentation validation.
 
-## Phase 2 — Image enhancement reliability
+## Editor
 
-- [ ] Reconfirm Real-ESRGAN model version, checksum, runtime and licence.
-- [ ] Reproduce CPU smoke test from a clean checkout.
-- [ ] Test natural photographs and diverse image sizes.
-- [ ] Test tile seams, padding, orientation and export fidelity.
-- [ ] Add cancellation and memory-pressure tests.
-- [ ] Profile device heat, memory and processing time.
-- [ ] Decide whether a native 2× model is viable on target hardware.
+- [x] Crop presets, rotation and standard adjustment controls.
+- [x] Before/after comparison.
+- [x] Subject isolation and background composition flows.
+- [ ] Full button-by-button editing regression.
+- [ ] Validate preview/export geometry for varied aspect ratios.
+- [ ] Improve undo/redo history and manual mask refinement.
 
-## Phase 3 — Background isolation
+## Future AI tools
 
-- [ ] Verify MediaPipe model checksum and model mapping.
-- [ ] Evaluate real photographs across hair, clothing, lighting, and complex backgrounds.
-- [ ] Add real-photo quality metrics and a labelled evaluation set with appropriate permissions.
-- [ ] Test portrait and landscape cutout framing against final JPEG exports.
-- [ ] Add manual mask refinement if performance and UX permit.
+- [ ] Native 2× super-resolution model.
+- [ ] Denoising.
+- [ ] Face restoration.
+- [ ] Object removal / inpainting.
+- [ ] Frame-preserving GIF enhancement.
 
-## Phase 4 — Editing experience
+## Release readiness
 
-- [ ] Audit every visible control for real functionality.
-- [ ] Implement robust undo/redo history.
-- [ ] Add standard non-destructive adjustments.
-- [ ] Evaluate denoising, face restoration, and object removal models individually for licence and A26 compatibility.
-- [ ] Avoid adding UI entry points until the underlying processing path works.
-
-## Phase 5 — GIF module
-
-- [ ] Define supported frame count, duration, transparency, and size limits.
-- [ ] Extract frames without dropping frame order or timing.
-- [ ] Process frames under a memory-safe pipeline.
-- [ ] Rebuild animated output and verify frame timing/loop.
-- [ ] Test clips up to the intended duration.
-
-## Phase 6 — Release readiness
-
-- [ ] Full UI and accessibility QA.
-- [ ] Privacy and data-flow review.
-- [ ] Confirm licences and notices.
-- [ ] Configure safe release signing.
-- [ ] Build from clean checkout.
-- [ ] Test install, upgrade, and export on target device.
-- [ ] Prepare accurate screenshots and user documentation.
+- [x] Local unit tests and debug APK build.
+- [x] Initial install and focused device smoke-check.
+- [ ] Fresh public-checkout build.
+- [ ] Full functional/accessibility QA.
+- [ ] Privacy/data-flow and third-party licence review.
+- [ ] Project-wide licence decision.
+- [ ] Safe release signing and upgrade test.
+- [ ] Store-ready package and screenshots.

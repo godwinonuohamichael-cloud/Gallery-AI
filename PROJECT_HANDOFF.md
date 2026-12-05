@@ -1,95 +1,64 @@
 # LUMORA AI — Project Handoff
 
-**Reference snapshot:** 4 December 2026  
-**Project:** LUMORA AI  
-**Android application ID / namespace:** `com.lumora.galleryai`  
-**Target device:** Samsung Galaxy A26 5G (reported model SM-A266B)
+**Snapshot:** 4 December 2026 · **Version:** 0.1.0 · **App ID:** `com.lumora.galleryai`  
+**Primary device:** A26 5G handset · Android 17 · 120 Hz
 
-## Project goal
+## Goal
 
-Maintain a polished, offline-first Android photo gallery and local AI editor. The app should keep original images unchanged, process photographs on the device, and make any model download explicit and verifiable.
+Maintain a polished, offline-first Android photo gallery and local AI editor. Preserve originals, keep inference on-device and make model assets explicit and verifiable.
 
-## Repository state
+## Current implementation
 
-The public repository includes application Kotlin source, Android tests, unit tests, Gradle configuration and wrapper, LUMORA-owned Android resources, model metadata and selected test utilities.
+- Kotlin / Jetpack Compose app with MediaStore gallery access and Android Photo Picker.
+- Pictures, Albums, date-grouped photo grids, album cards and album detail browsing.
+- Full-screen viewer with pinch zoom, pan, tap/double-tap controls, filmstrip, share, favourites and details.
+- Dedicated AI Studio for photo enhancement and person/background isolation.
+- Editor flow with crop presets, rotation, adjustments, compare and separate-copy export.
+- Theme Studio under Settings with persisted theme preferences.
+- LUMORA liquid-glass Compose components and four-destination floating navigation.
+- WorkManager foreground enhancement task with progress notification.
+- Local model registry, validation and Standard / Low-memory decode budgets.
 
-The app's working local project has a large set of imported Samsung Gallery resources. Those resource files and the reference APK have not been published because no independent permission to redistribute the complete Samsung Gallery resource pack was established. Current UI source still references some of those resource identifiers. A clean clone is therefore a source snapshot, not a fully reproducible build, until those references are replaced with LUMORA-owned resources.
+## UI and performance work
 
-See [Repository Sync Notes](REPOSITORY_SYNC_NOTES.md).
+The app uses original LUMORA ink/violet/aqua styling. Large floating surfaces use backdrop-glass effects; repeated controls, list cards and album tiles use lighter frosted layers to avoid expensive repeated captures. Enhancement progress now reports from the worker without a UI-thread hand-off per tile. These changes reduce avoidable overhead, but no quantified before/after benchmark is recorded.
 
-## Reported implementation
+Quick Access contains Favourites and Settings. The viewer action label is “Favorite” and remains on one line. The launcher foreground vector is LUMORA-owned.
 
-- Native Kotlin and Jetpack Compose app.
-- MediaStore-backed Photos gallery, permission-aware access, Android Photo Picker import, and album grouping.
-- Full-screen photo viewer with pinch zoom, pan, sharing, thumbnail filmstrip navigation, current-photo position, and favourites.
-- DataStore-backed Theme Studio with eight presets, light/dark appearance, accent controls, glass treatment options and reduced-motion preference.
-- AI Studio and Model Manager for local model state.
-- Real-ESRGAN General x4v3 through ONNX Runtime Android; tiled CPU inference, progress/cancellation, before/after comparison and separate JPEG export.
-- MediaPipe Selfie Segmenter for local person isolation; transparent cutout preview/PNG output and solid/photo background composition.
-- Standard and Low-memory processing budgets.
-- Source photos are preserved; outputs are exported separately.
+## Build and test
 
-These points are recorded implementation claims from the local project handoff and status docs. The fresh build below verifies compilation/tests, not all UI or runtime claims.
+Command:
 
-## Fresh local build verification — 4 December 2026
+`gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon --max-workers=1 "-Pkotlin.incremental=false"`
 
-The full local Windows development project was rebuilt from clean outputs with:
+Result on 4 December 2026: **BUILD SUCCESSFUL**. Eight test suites reported **51 passed, 0 failures, 0 errors and 0 skipped**.
 
-`gradlew.bat clean :app:testDebugUnitTest :app:assembleDebug --no-daemon`
+The debug APK was installed over the existing app, launched and kept existing app data.
 
-Result: **BUILD SUCCESSFUL** (46 actionable tasks; 45 executed, 1 from cache). The fresh JUnit XML files report **51 passed, 0 skipped, 0 failures, 0 errors** across eight test suites. A new local debug APK was generated at `app/build/outputs/apk/debug/app-debug.apk` (161,973,290 bytes).
+## Device smoke checks
 
-This build used the full local project, including Samsung-derived resources that are not committed to GitHub and the locally restored Real-ESRGAN external weights. Therefore it does not make the public checkout independently buildable. The clean run did not install the APK or rerun connected-device tests on the Galaxy A26.
+Pictures, Albums, Camera album detail, AI Studio, Quick Access, photo viewer, Settings and Settings → Theme Studio were visually checked. Camera opened with its photo grid. A launch-log scan did not find a fatal app exception.
 
-Build warnings: Gradle 8.14.3 is deprecated for a future Kotlin Gradle Plugin release, Compose `Divider` is deprecated in favour of `HorizontalDivider`, and some native libraries were packaged without stripping.
+These checks are not a full regression of every button or processing flow.
 
-## Earlier recorded test and device evidence
+## Models and limitations
 
-The local project documentation records:
-- A prior JVM test suite with 51 tests passing in a documented run.
-- Connected Android tests for incoming image-share intents and MediaPipe segmentation on a Galaxy A26, including synthetic-fixture runs.
-- Earlier debug builds installed/launched on the Galaxy A26.
+- Real-ESRGAN General x4v3 uses ONNX Runtime CPU/XNNPACK. No GPU/NPU/NNAPI/Vulkan execution path is verified.
+- 2× output is resampled from the 4× model; there is no native 2× checkpoint.
+- MediaPipe Selfie Segmenter is local; varied real-photo mask quality remains to be evaluated.
+- GIF enhancement, denoising, face restoration and object removal/inpainting are not validated features.
+- Real-ESRGAN external weights are restored with `python tools/restore_model_assets.py`.
 
-These historical device test records are separate from the fresh clean JVM/assemble run above. Test timings and synthetic test outputs must not be presented as real-photo quality measurements.
+## Remaining validation
 
-## Technical environment snapshot
+1. Function-test all visible controls in Pictures, Albums, Viewer, Studio, Editor, Background Isolation, Model Manager, Settings and Theme Studio.
+2. Run a real enhancement while leaving the app; verify notification progress/completion, return to LUMORA and save the result.
+3. Benchmark repeatable images before making speed claims.
+4. Test real-photo segmentation, orientation, large files, memory pressure and cancellation.
+5. Complete accessibility, large-font, landscape, reduced-motion and predictive-Back checks.
+6. Build from a fresh public checkout after restoring external model weights.
+7. Complete licence and release-signing decisions before store distribution.
 
-The local development notes record JDK 17, Android SDK Platform 36, Gradle 8.14.3, Android Gradle Plugin 8.13.0, and Kotlin Android/Compose plugin 2.4.21. These are project settings recorded for the current source; review compatibility before upgrading.
+## Repository hygiene
 
-Do not include machine-specific SDK paths, personal device serials, LAN endpoints, signing credentials, or local environment configuration in public documentation.
-
-## Models
-
-See [AI Model Registry](AI_MODEL_REGISTRY.md) for sources, hashes, runtime and licence notes. The Real-ESRGAN graph and MediaPipe TFLite model are in the repository. The paired Real-ESRGAN external weights file is restored from the versioned Qualcomm AI Hub archive by `python tools/restore_model_assets.py`.
-
-The recorded Real-ESRGAN backend is CPU. Do not claim GPU, NNAPI, NPU or Vulkan acceleration.
-
-## Known limitations and next work
-
-1. Replace all live Samsung-derived `sgr_*` resource dependencies with original LUMORA resources and layouts.
-2. Restore external Real-ESRGAN weights using the verified script and validate a clean public checkout build.
-3. Validate segmentation quality using appropriately sourced real photographs; the saved processor checks mainly use synthetic fixtures.
-4. Add stronger memory-pressure/OOM handling and repeat large-image, EXIF-orientation, format and cancellation tests.
-5. Recheck photo-background preview geometry against saved JPEG output on portrait and landscape images.
-6. Complete UI, accessibility, large-font, landscape and back-navigation QA.
-7. Evaluate native 2×, denoising, face restoration, object removal and GIF enhancement individually; do not show them as completed until tested.
-8. Review third-party licences and add a project-wide license only after the owner selects one.
-
-## Working rules
-
-- Inspect existing source before modifying it.
-- Distinguish implemented, built, installed, and runtime-tested states.
-- Do not claim results from synthetic fixtures as real-photo performance.
-- Keep image processing local and source photographs unchanged.
-- Keep secrets, local config, personal media, Samsung reference materials, and build outputs out of the public repository.
-
-
-## 2026-12-04 — Current handoff: LUMORA native liquid-glass rebuild
-
-The earlier Samsung Gallery UI integration has now been reversed. LUMORA's app/src/main no longer uses Samsung Gallery layout trees, sgr_* resource IDs, Samsung widget adapters, Samsung motion resources or Samsung asset-pack files. 4,488 sgr_* resources and the sgr_samsung_gallery asset folder were removed; the three local AI model assets remain. Historical descriptions above of Samsung-backed UI are no longer current.
-
-The replacement is a native Compose design system inspired by Aceternity's liquid-glass app chrome. Do not install the Aceternity React/TypeScript/Tailwind source into the native project. LUMORA now owns its palette, gradients, ambient backdrop, frosted panels, buttons, icon controls, chips, bottom nav, photo/albums grids, viewer and crop guides. Frosting is a translucent layered treatment; true live backdrop blur/refraction is not enabled.
-
-Validation from 2026-12-04: testDebugUnitTest and assembleDebug — **BUILD SUCCESSFUL**; 51 JVM tests passed, 0 failures, 0 errors, 0 skipped. APK: app/build/outputs/apk/debug/app-debug.apk (204,485,342 bytes). The APK has not yet been freshly installed and visually QA'd on the Galaxy A26 after these UI changes.
-
-Next: install on A26 and verify page layouts, nav, grid selection, viewer gestures, crop/adjust/export, background isolation, theme persistence, and predictive Back. Check performance and legibility with dark/light themes and font scaling. Update this handoff with actual device results only after testing.
+Do not commit SDK paths, credentials, signing keys, private device identifiers, personal photos, screenshots containing private content, build outputs or unverified model assets.

@@ -72,6 +72,7 @@ import com.lumora.galleryai.data.PhotoItem
 import com.lumora.galleryai.ui.components.LumoraGlassButton
 import com.lumora.galleryai.ui.components.LumoraGlassIconButton
 import com.lumora.galleryai.ui.components.LumoraGlassPanel
+import com.lumora.galleryai.ui.components.LumoraGlassPopupMenu
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -229,35 +230,24 @@ fun PhotoViewerScreen(
                         contentDescription = "More options",
                         onClick = { showMoreMenu = true }
                     )
-                    DropdownMenu(
+                    LumoraGlassPopupMenu(
                         expanded = showMoreMenu,
-                        onDismissRequest = { showMoreMenu = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(if (isFavorite) "Remove from favourites" else "Add to favourites") },
-                            leadingIcon = {
-                                Icon(
-                                    if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
-                                    contentDescription = null
-                                )
-                            },
-                            enabled = currentPhoto != null,
-                            onClick = {
-                                showMoreMenu = false
-                                currentPhoto?.let { onToggleFavorite(it.id) }
+                        options = buildList {
+                            if (currentPhoto != null) add(if (isFavorite) "Remove from favourites" else "Add to favourites")
+                            add("Photo details")
+                            add("Edit photo")
+                        },
+                        onDismiss = { showMoreMenu = false },
+                        onSelect = { choice ->
+                            when (choice) {
+                                "Add to favourites", "Remove from favourites" ->
+                                    currentPhoto?.let { onToggleFavorite(it.id) }
+                                "Photo details" -> showDetails = true
+                                "Edit photo" -> onEdit()
                             }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Photo details") },
-                            leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-                            onClick = { showMoreMenu = false; showDetails = true }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Edit photo") },
-                            leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
-                            onClick = { showMoreMenu = false; onEdit() }
-                        )
-                    }
+                        },
+                        modifier = Modifier.align(Alignment.TopEnd)
+                    )
                 }
             }
         }
@@ -319,7 +309,8 @@ fun PhotoViewerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     LumoraGlassButton(
-                        text = if (isFavorite) "Saved" else "Favourite",
+                        // Keep the action label stable and short so it never wraps on compact screens.
+                        text = "Favorite",
                         icon = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
                         onClick = { currentPhoto?.let { onToggleFavorite(it.id) } },
                         modifier = Modifier.weight(1f),
@@ -345,52 +336,68 @@ fun PhotoViewerScreen(
     }
 
     if (showDetails) {
-        ModalBottomSheet(
-            onDismissRequest = { showDetails = false },
-            sheetState = detailsSheetState,
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            dragHandle = {
-                Surface(
-                    Modifier.padding(vertical = 10.dp).size(width = 34.dp, height = 4.dp),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.30f)
-                ) {}
-            }
-        ) {
-            Column(
-                Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+        Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.40f))
+                    .clickable { showDetails = false }
+            )
+            LumoraGlassPanel(
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                    .navigationBarsPadding(),
+                cornerRadius = 30,
+                blurRadius = 32
             ) {
-                Text("Photo details", style = MaterialTheme.typography.headlineSmall)
-                when {
-                    loadingDetails -> Text(
-                        "Loading photo information…",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    detailsError != null -> Text(
-                        detailsError!!,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                    photoDetails != null -> {
-                        val details = photoDetails!!
-                        DetailLine("Name", details.name)
-                        details.dimensions?.let { DetailLine("Dimensions", it) }
-                        details.format?.let { DetailLine("Format", it) }
-                        details.fileSize?.let { DetailLine("File size", it) }
-                        details.dateAdded?.let { DetailLine("Added", it) }
-                        androidx.compose.material3.HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                        )
-                        Text(
-                            "Location information is not shown. Your original photo remains unchanged.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                Column(
+                    Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 16.dp, bottom = 28.dp),
+                    verticalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier.size(width = 40.dp, height = 4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f))
                         )
                     }
-                    else -> Text("No additional information is available for this photo.")
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Photo details", modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                        LumoraGlassIconButton(
+                            icon = Icons.Outlined.MoreVert,
+                            contentDescription = "Close details",
+                            onClick = { showDetails = false }
+                        )
+                    }
+                    when {
+                        loadingDetails -> Text(
+                            "Loading photo information…",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        detailsError != null -> Text(
+                            detailsError!!,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        photoDetails != null -> {
+                            val details = photoDetails!!
+                            DetailLine("Name", details.name)
+                            details.dimensions?.let { DetailLine("Dimensions", it) }
+                            details.format?.let { DetailLine("Format", it) }
+                            details.fileSize?.let { DetailLine("File size", it) }
+                            details.dateAdded?.let { DetailLine("Added", it) }
+                            Box(
+                                Modifier.fillMaxWidth().height(1.dp)
+                                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                            )
+                            Text(
+                                "Location information is not shown. Your original photo remains unchanged.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        else -> Text("No additional information is available for this photo.")
+                    }
                 }
-                Spacer(Modifier.size(8.dp))
             }
         }
     }
@@ -403,3 +410,5 @@ private fun DetailLine(label: String, value: String) {
         Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
+
+[executed on device: Glory_Uju (c6f6f27d-73fa-4090-a1c6-56ac283418b3)]

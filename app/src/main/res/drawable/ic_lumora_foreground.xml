@@ -1,12 +1,63 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<path android:fillColor="#171329" android:pathData="M54,5 A49,49 0,1 0,54 103 A49,49 0,1 0,54 5"/>
-<group android:pivotX="54" android:pivotY="54"><path android:fillColor="#B79BFF" android:pathData="M54,53 C48,42 42,28 48,16 C51,10 57,10 60,16 C66,28 60,42 54,53 Z"/></group>
-<group android:pivotX="54" android:pivotY="54" android:rotation="60"><path android:fillColor="#8D9DFF" android:pathData="M54,53 C48,42 42,28 48,16 C51,10 57,10 60,16 C66,28 60,42 54,53 Z"/></group>
-<group android:pivotX="54" android:pivotY="54" android:rotation="120"><path android:fillColor="#68C8FF" android:pathData="M54,53 C48,42 42,28 48,16 C51,10 57,10 60,16 C66,28 60,42 54,53 Z"/></group>
-<group android:pivotX="54" android:pivotY="54" android:rotation="180"><path android:fillColor="#8C73E8" android:pathData="M54,53 C48,42 42,28 48,16 C51,10 57,10 60,16 C66,28 60,42 54,53 Z"/></group>
-<group android:pivotX="54" android:pivotY="54" android:rotation="240"><path android:fillColor="#658CFF" android:pathData="M54,53 C48,42 42,28 48,16 C51,10 57,10 60,16 C66,28 60,42 54,53 Z"/></group>
-<group android:pivotX="54" android:pivotY="54" android:rotation="300"><path android:fillColor="#A38BFF" android:pathData="M54,53 C48,42 42,28 48,16 C51,10 57,10 60,16 C66,28 60,42 54,53 Z"/></group>
-<path android:fillColor="#080812" android:pathData="M54,36 A18,18 0,1 0,54 72 A18,18 0,1 0,54 36"/>
-<path android:fillColor="#E5DEFF" android:pathData="M54,42 A12,12 0,1 0,54 66 A12,12 0,1 0,54 42"/>
-<path android:fillColor="#080812" android:pathData="M54,47 A7,7 0,1 0,54 61 A7,7 0,1 0,54 47"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft orbit: the LUMORA signature of light around an image. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#79D9D0"
+        android:strokeAlpha="0.82"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M18,67 C14,48 23,29 40,20" />
+
+    <!-- Floating photo-glass tile. -->
+    <path
+        android:fillColor="#16233D"
+        android:fillAlpha="0.94"
+        android:strokeColor="#B7ADFF"
+        android:strokeAlpha="0.94"
+        android:strokeWidth="3"
+        android:pathData="M33,22 L72,22 C78,22 83,27 83,33 L83,74 C83,80 78,85 72,85 L34,85 C28,85 24,80 24,74 L24,33 C24,27 28,22 33,22 Z" />
+
+    <!-- Frosted inner pane. -->
+    <path
+        android:fillColor="#0B1328"
+        android:fillAlpha="0.76"
+        android:pathData="M33,31 L73,31 C76,31 78,34 78,37 L78,72 C78,75 76,77 73,77 L34,77 C31,77 29,75 29,72 L29,37 C29,34 31,31 33,31 Z" />
+
+    <!-- AI glint / sun. -->
+    <path
+        android:fillColor="#79D9D0"
+        android:pathData="M66,39 C66,35 69,32 73,32 C77,32 80,35 80,39 C80,43 77,46 73,46 C69,46 66,43 66,39 Z" />
+
+    <!-- Image landscape: violet ridge with an aqua foreground. -->
+    <path
+        android:fillColor="#9B8BFF"
+        android:pathData="M29,70 L43,51 C45,48 49,48 51,51 L62,65 L68,57 C70,54 74,55 76,58 L82,70 L82,73 L29,73 Z" />
+    <path
+        android:fillColor="#79D9D0"
+        android:fillAlpha="0.92"
+        android:pathData="M29,69 L42,59 L52,68 L59,62 L69,73 L29,73 Z" />
+
+    <!-- Curved specular line across the lower edge. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F4FF"
+        android:strokeAlpha="0.70"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M34,80 C45,83 63,83 74,80" />
+
+    <!-- Four-point prism sparkle. -->
+    <path
+        android:fillColor="#F7F6FF"
+        android:pathData="M83,12 C85,20 88,23 96,25 C88,27 85,30 83,38 C81,30 78,27 70,25 C78,23 81,20 83,12 Z" />
+    <path
+        android:fillColor="#79D9D0"
+        android:pathData="M18,38 C19,42 21,44 25,45 C21,46 19,48 18,52 C17,48 15,46 11,45 C15,44 17,42 18,38 Z" />
 </vector>
+
+[executed on device: Glory_Uju (c6f6f27d-73fa-4090-a1c6-56ac283418b3)]
